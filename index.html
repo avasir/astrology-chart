@@ -6,127 +6,192 @@
 <title>🔮 星盘看盘助手</title>
 <style>
   :root {
-    --bg: #0b0d1a;
-    --bg2: #12152a;
-    --card: rgba(255,255,255,.04);
+    --bg: #070812;
+    --bg2: #0e1024;
+    --card: rgba(255,255,255,.045);
     --card-border: rgba(255,255,255,.1);
-    --ink: #e8e6f0;
-    --muted: #9a97b0;
-    --gold: #e7c56a;
+    --ink: #eceaf6;
+    --muted: #9a97b4;
+    --gold: #e8c66a;
     --purple: #b48cf2;
     --accent: #7ea6ff;
     --fire: #ff7a6b;
     --earth: #7cc98a;
     --air: #7ea6ff;
     --water: #7ac8d9;
+    --glow: rgba(126,166,255,.35);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     min-height: 100vh;
-    background:
-      radial-gradient(ellipse at 20% 0%, rgba(180,140,242,.15), transparent 50%),
-      radial-gradient(ellipse at 80% 100%, rgba(126,166,255,.12), transparent 50%),
-      linear-gradient(160deg, var(--bg), var(--bg2));
+    background: var(--bg);
     color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    padding: 0 20px 60px;
+    padding: 0 20px 80px;
     line-height: 1.7;
+    overflow-x: hidden;
+    position: relative;
   }
-  .container { max-width: 760px; margin: 0 auto; }
 
-  header { text-align: center; padding: 44px 0 20px; }
-  .logo { font-size: 2.2rem; font-weight: 800; letter-spacing: 2px;
-    background: linear-gradient(135deg, #e7c56a, #b48cf2, #7ea6ff);
+  /* 星空粒子层 */
+  #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .nebula {
+    position: fixed; border-radius: 50%; filter: blur(90px); z-index: 0; pointer-events: none; opacity: .5;
+  }
+  .nebula.n1 { width: 520px; height: 520px; top: -120px; left: -100px; background: radial-gradient(circle, rgba(180,140,242,.5), transparent 70%); }
+  .nebula.n2 { width: 460px; height: 460px; bottom: -80px; right: -100px; background: radial-gradient(circle, rgba(126,166,255,.45), transparent 70%); }
+  .nebula.n3 { width: 380px; height: 380px; top: 40%; left: 50%; background: radial-gradient(circle, rgba(232,198,106,.28), transparent 70%); }
+
+  .container { max-width: 800px; margin: 0 auto; position: relative; z-index: 1; }
+
+  header { text-align: center; padding: 54px 0 24px; position: relative; }
+  .logo { font-size: 2.6rem; font-weight: 800; letter-spacing: 3px;
+    background: linear-gradient(135deg, #f5d98a, #c9a0f0 45%, #8ab4ff);
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 22px rgba(180,140,242,.35));
   }
-  .subtitle { color: var(--muted); margin-top: 6px; font-size: .9rem; }
+  .subtitle { color: var(--muted); margin-top: 10px; font-size: .92rem; letter-spacing: 4px; }
 
-  .steps { display: flex; justify-content: center; gap: 8px; margin: 24px 0 8px; }
-  .step-dot { display: flex; align-items: center; gap: 8px; }
+  /* 步骤条 */
+  .steps { display: flex; justify-content: center; align-items: center; gap: 0; margin: 28px 0 10px; }
+  .step-dot { display: flex; flex-direction: column; align-items: center; gap: 8px; position: relative; }
   .step-dot .circle {
-    width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
-    font-size: .8rem; font-weight: 700; background: rgba(255,255,255,.06);
-    border: 1px solid var(--card-border); color: var(--muted); transition: all .3s;
+    width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+    font-size: .82rem; font-weight: 700; background: rgba(255,255,255,.05);
+    border: 1px solid var(--card-border); color: var(--muted); transition: all .35s;
+    backdrop-filter: blur(6px);
   }
-  .step-dot.active .circle { background: linear-gradient(135deg, #b48cf2, #7ea6ff); color: #fff; border-color: transparent; box-shadow: 0 0 14px rgba(126,166,255,.5); }
-  .step-dot.done .circle { background: rgba(124,201,138,.2); color: var(--earth); border-color: rgba(124,201,138,.4); }
-  .step-label { font-size: .72rem; color: var(--muted); }
+  .step-dot.active .circle {
+    background: linear-gradient(135deg, #b48cf2, #7ea6ff); color: #fff; border-color: transparent;
+    box-shadow: 0 0 20px var(--glow), 0 0 40px rgba(180,140,242,.3);
+    transform: scale(1.12);
+  }
+  .step-dot.done .circle { background: rgba(124,201,138,.18); color: var(--earth); border-color: rgba(124,201,138,.45); }
+  .step-label { font-size: .72rem; color: var(--muted); letter-spacing: 1px; }
   .step-dot.active .step-label { color: var(--ink); }
-  .step-line { width: 36px; height: 1px; background: var(--card-border); align-self: center; }
+  .step-line { width: 52px; height: 2px; align-self: center; margin-bottom: 24px;
+    background: linear-gradient(90deg, rgba(255,255,255,.08), rgba(255,255,255,.08)); border-radius: 2px; position: relative; overflow: hidden; }
+  .step-line.done { background: linear-gradient(90deg, rgba(124,201,138,.4), rgba(124,201,138,.4)); }
 
-  .page { display: none; animation: fadeUp .4s ease; }
+  .page { display: none; animation: fadeUp .5s cubic-bezier(.22,.8,.36,1); }
   .page.show { display: block; }
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
 
+  /* 玻璃卡片 */
   .panel {
     background: var(--card); border: 1px solid var(--card-border);
-    border-radius: 20px; padding: 30px; backdrop-filter: blur(10px); margin-bottom: 22px;
+    border-radius: 24px; padding: 34px; backdrop-filter: blur(18px);
+    margin-bottom: 24px; position: relative; overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.06);
   }
-  .panel h2 { font-size: 1.15rem; margin-bottom: 18px; color: var(--gold); letter-spacing: 1px; }
+  .panel::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.25), transparent);
+  }
+  .panel h2 { font-size: 1.22rem; margin-bottom: 22px; color: var(--gold); letter-spacing: 2px; font-weight: 700; }
 
-  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .field label { display: block; font-size: .82rem; color: var(--muted); margin-bottom: 6px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .field label { display: block; font-size: .82rem; color: var(--muted); margin-bottom: 8px; letter-spacing: .5px; }
   .field input, .field select {
-    width: 100%; padding: 12px 14px; border-radius: 12px;
-    background: rgba(0,0,0,.3); border: 1px solid var(--card-border);
-    color: var(--ink); font-size: .95rem; outline: none; transition: border-color .2s;
+    width: 100%; padding: 14px 16px; border-radius: 14px;
+    background: rgba(0,0,0,.35); border: 1px solid var(--card-border);
+    color: var(--ink); font-size: .95rem; outline: none; transition: all .25s;
   }
-  .field input:focus, .field select:focus { border-color: var(--purple); }
+  .field input:hover, .field select:hover { border-color: rgba(255,255,255,.22); }
+  .field input:focus, .field select:focus {
+    border-color: var(--purple); background: rgba(180,140,242,.08);
+    box-shadow: 0 0 0 3px rgba(180,140,242,.15);
+  }
   .field.full { grid-column: 1 / -1; }
+  select option { background: #14162e; color: var(--ink); }
+
   .btn-primary {
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    margin-top: 24px; width: 100%; padding: 15px 40px; border: none; border-radius: 50px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    margin-top: 28px; width: 100%; padding: 16px 40px; border: none; border-radius: 50px;
     background: linear-gradient(135deg, #b48cf2, #7ea6ff); color: #fff;
-    font-size: 1.05rem; font-weight: 700; cursor: pointer; letter-spacing: 1px;
-    transition: transform .2s, box-shadow .2s; box-shadow: 0 8px 24px rgba(126,166,255,.3);
+    font-size: 1.08rem; font-weight: 700; cursor: pointer; letter-spacing: 2px;
+    transition: all .25s; position: relative; overflow: hidden;
+    box-shadow: 0 10px 30px rgba(126,166,255,.35);
   }
-  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(180,140,242,.4); }
+  .btn-primary::after {
+    content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent);
+    transform: skewX(-20deg); transition: left .6s;
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(180,140,242,.5); }
+  .btn-primary:hover::after { left: 120%; }
+  .btn-primary:active { transform: translateY(-1px); }
 
-  .chart-visual { width: 100%; max-width: 400px; margin: 0 auto; aspect-ratio: 1; }
+  /* 星盘图 */
+  .chart-wrap { display: flex; justify-content: center; }
+  .chart-visual { width: 100%; max-width: 430px; aspect-ratio: 1; filter: drop-shadow(0 0 30px rgba(180,140,242,.18)); }
   .chart-visual svg { width: 100%; height: 100%; }
-  .planet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 20px; }
-  .planet-card { background: rgba(0,0,0,.25); border: 1px solid var(--card-border); border-radius: 12px; padding: 12px; text-align: center; }
-  .planet-symbol { font-size: 1.4rem; }
-  .planet-name { font-size: .75rem; color: var(--muted); margin-top: 2px; }
-  .planet-sign { font-size: .95rem; font-weight: 700; margin-top: 3px; }
-  .planet-degree { font-size: .68rem; color: var(--muted); }
-  .planet-house { font-size: .66rem; color: var(--accent); margin-top: 2px; }
-
-  .reading-block {
-    background: rgba(0,0,0,.22); border: 1px solid var(--card-border);
-    border-radius: 14px; padding: 18px 20px; margin-bottom: 14px;
+  .planet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; margin-top: 26px; }
+  .planet-card {
+    background: rgba(0,0,0,.28); border: 1px solid var(--card-border); border-radius: 14px;
+    padding: 16px 10px; text-align: center; transition: all .25s; position: relative; overflow: hidden;
   }
-  .reading-block h3 { font-size: 1rem; color: var(--gold); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .tag { font-size: .68rem; padding: 2px 8px; border-radius: 20px; font-weight: 500; }
+  .planet-card:hover { transform: translateY(-3px); border-color: rgba(180,140,242,.5); box-shadow: 0 10px 24px rgba(0,0,0,.4); }
+  .planet-symbol { font-size: 1.5rem; }
+  .planet-name { font-size: .75rem; color: var(--muted); margin-top: 4px; letter-spacing: 1px; }
+  .planet-sign { font-size: .98rem; font-weight: 700; margin-top: 5px; }
+  .planet-degree { font-size: .68rem; color: var(--muted); margin-top: 2px; }
+  .planet-house { font-size: .66rem; color: var(--accent); margin-top: 3px; }
+
+  /* 解读卡片 */
+  .reading-block {
+    background: rgba(0,0,0,.24); border: 1px solid var(--card-border);
+    border-radius: 16px; padding: 22px 24px; margin-bottom: 16px; position: relative; overflow: hidden;
+    transition: all .25s;
+  }
+  .reading-block:hover { border-color: rgba(232,198,106,.35); }
+  .reading-block::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: linear-gradient(180deg, var(--gold), transparent);
+  }
+  .reading-block h3 { font-size: 1.05rem; color: var(--gold); margin-bottom: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-weight: 700; }
+  .tag { font-size: .68rem; padding: 3px 10px; border-radius: 20px; font-weight: 600; letter-spacing: .5px; }
   .tag-fire { background: rgba(255,122,107,.18); color: var(--fire); }
   .tag-earth { background: rgba(124,201,138,.18); color: var(--earth); }
   .tag-air { background: rgba(126,166,255,.18); color: var(--air); }
   .tag-water { background: rgba(122,200,217,.18); color: var(--water); }
-  .reading-block p { font-size: .93rem; color: #cfcce0; line-height: 1.8; }
+  .reading-block p { font-size: .95rem; color: #d2cfe4; line-height: 1.85; }
   .highlight { color: var(--gold); font-weight: 600; }
 
-  .nav-btns { display: flex; gap: 12px; margin-top: 8px; }
+  .nav-btns { display: flex; gap: 14px; margin-top: 8px; }
   .btn-secondary {
-    flex: 1; padding: 13px 20px; border-radius: 50px; cursor: pointer; font-size: .95rem;
-    background: rgba(255,255,255,.06); border: 1px solid var(--card-border); color: var(--ink);
-    transition: all .2s; text-align: center;
+    flex: 1; padding: 15px 20px; border-radius: 50px; cursor: pointer; font-size: .95rem;
+    background: rgba(255,255,255,.05); border: 1px solid var(--card-border); color: var(--ink);
+    transition: all .25s; text-align: center; letter-spacing: 1px; backdrop-filter: blur(8px);
   }
-  .btn-secondary:hover { border-color: var(--purple); }
-  .btn-secondary.primary { background: linear-gradient(135deg, #b48cf2, #7ea6ff); border: none; color: #fff; font-weight: 700; }
+  .btn-secondary:hover { border-color: var(--purple); background: rgba(180,140,242,.12); }
+  .btn-secondary.primary { background: linear-gradient(135deg, #b48cf2, #7ea6ff); border: none; color: #fff; font-weight: 700; box-shadow: 0 8px 24px rgba(126,166,255,.3); }
+  .btn-secondary.primary:hover { box-shadow: 0 12px 32px rgba(180,140,242,.45); transform: translateY(-2px); }
+
+  @media (max-width: 560px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .logo { font-size: 2rem; }
+    .panel { padding: 26px 20px; }
+  }
 </style>
 </head>
 <body>
+<div id="stars"></div>
+<div class="nebula n1"></div>
+<div class="nebula n2"></div>
+<div class="nebula n3"></div>
+
 <div class="container">
   <header>
     <div class="logo">🔮 星盘看盘助手</div>
-    <div class="subtitle">三步看懂你的星座命盘</div>
+    <div class="subtitle">三步 · 看懂你的星座命盘</div>
   </header>
 
   <div class="steps">
     <div class="step-dot active" id="step1"><span class="circle">1</span><span class="step-label">输入信息</span></div>
-    <div class="step-line"></div>
+    <div class="step-line" id="line1"></div>
     <div class="step-dot" id="step2"><span class="circle">2</span><span class="step-label">星盘图</span></div>
-    <div class="step-line"></div>
+    <div class="step-line" id="line2"></div>
     <div class="step-dot" id="step3"><span class="circle">3</span><span class="step-label">完全解读</span></div>
   </div>
 
@@ -157,7 +222,7 @@
   <div class="page" id="page2">
     <div class="panel">
       <h2>✦ 你的星盘图</h2>
-      <div class="chart-visual" id="chart-visual"></div>
+      <div class="chart-wrap"><div class="chart-visual" id="chart-visual"></div></div>
       <div class="planet-grid" id="planet-grid"></div>
     </div>
     <div class="nav-btns">
@@ -291,6 +356,8 @@ function showPage(n) {
     if (i < n) document.getElementById('step' + i).classList.add('done');
     else document.getElementById('step' + i).classList.remove('done');
   });
+  document.getElementById('line1').classList.toggle('done', n >= 2);
+  document.getElementById('line2').classList.toggle('done', n >= 3);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 let currentData = null;
@@ -367,33 +434,72 @@ function renderReading() {
 function block(title, element, content) {
   return `<div class="reading-block"><h3>${title} <span class="tag ${ELEMENT_TAG[element] || ''}">${ELEMENT_NAME[element] || ''}</span></h3><p>${content}</p></div>`;
 }
+
 function drawChart(planets, houses) {
   const container = document.getElementById('chart-visual');
-  const size = 400, cx = 200, cy = 200;
-  const rOuter = 180, rZodiac = 150, rHouse = 120, rInner = 90;
+  const size = 430, cx = 215, cy = 215;
+  const rOuter = 196, rZodiac = 162, rHouse = 130, rInner = 96;
+  const colors = { '太阳':'#ffd86b','月亮':'#c8d6e8','水星':'#9bd4b0','金星':'#f2a8c0','火星':'#ff7a6b','木星':'#c9a06b','土星':'#9a97b0','天王星':'#7ea6ff','海王星':'#7ac8d9','冥王星':'#b48cf2' };
   let svg = `<svg viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg">`;
-  svg += `<circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="1.5"/>`;
-  svg += `<circle cx="${cx}" cy="${cy}" r="${rZodiac}" fill="none" stroke="rgba(255,255,255,.12)"/>`;
+  svg += `<defs>
+    <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(180,140,242,.25)"/>
+      <stop offset="60%" stop-color="rgba(180,140,242,.08)"/>
+      <stop offset="100%" stop-color="transparent"/>
+    </radialGradient>
+  </defs>`;
+  // 外圈发光
+  svg += `<circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1.6"/>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="none" stroke="rgba(180,140,242,.25)" stroke-width="6" opacity=".12"/>`;
+  // 内部圆环
+  svg += `<circle cx="${cx}" cy="${cy}" r="${rZodiac}" fill="none" stroke="rgba(255,255,255,.13)"/>`;
   svg += `<circle cx="${cx}" cy="${cy}" r="${rHouse}" fill="none" stroke="rgba(255,255,255,.12)"/>`;
   svg += `<circle cx="${cx}" cy="${cy}" r="${rInner}" fill="none" stroke="rgba(255,255,255,.08)"/>`;
+  // 中心渐变
+  svg += `<circle cx="${cx}" cy="${cy}" r="${rInner}" fill="url(#coreGrad)"/>`;
+  // 宫位分割线
   for (let i = 0; i < 12; i++) {
     const a = (i * 30 - 90) * Math.PI / 180;
     svg += `<line x1="${cx + Math.cos(a) * rInner}" y1="${cy + Math.sin(a) * rInner}" x2="${cx + Math.cos(a) * rOuter}" y2="${cy + Math.sin(a) * rOuter}" stroke="rgba(255,255,255,.1)"/>`;
   }
+  // 宫位编号
+  for (let i = 0; i < 12; i++) {
+    const a = (i * 30 - 75) * Math.PI / 180;
+    svg += `<text x="${cx + Math.cos(a) * 146}" y="${cy + Math.sin(a) * 146}" font-size="10" text-anchor="middle" dominant-baseline="middle" fill="rgba(255,255,255,.4)">${i + 1}</text>`;
+  }
+  // 星座符号
   SIGNS.forEach((s, i) => {
     const a = (i * 30 - 75) * Math.PI / 180;
-    svg += `<text x="${cx + Math.cos(a) * 165}" y="${cy + Math.sin(a) * 165}" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="rgba(231,197,106,.85)">${s.glyph}</text>`;
+    svg += `<text x="${cx + Math.cos(a) * 180}" y="${cy + Math.sin(a) * 180}" font-size="15" text-anchor="middle" dominant-baseline="middle" fill="rgba(232,198,106,.9)">${s.glyph}</text>`;
   });
-  const colors = { '太阳':'#ffd86b','月亮':'#c8d6e8','水星':'#9bd4b0','金星':'#f2a8c0','火星':'#ff7a6b','木星':'#c9a06b','土星':'#9a97b0','天王星':'#7ea6ff','海王星':'#7ac8d9','冥王星':'#b48cf2' };
+  // 行星
   planets.forEach(p => {
     const a = (p.longitude - 90) * Math.PI / 180;
-    const r = 105, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+    const r = 112, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
     const c = colors[p.name] || '#fff';
-    svg += `<circle cx="${x}" cy="${y}" r="4" fill="${c}"/><text x="${x + 10}" y="${y - 4}" font-size="12" fill="${c}">${p.symbol}</text>`;
+    svg += `<circle cx="${x}" cy="${y}" r="5" fill="${c}" stroke="rgba(0,0,0,.3)" stroke-width="1"/>`;
+    svg += `<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="${c}" opacity=".35"/>`;
+    svg += `<text x="${x + 13}" y="${y - 5}" font-size="13" fill="${c}" font-weight="700">${p.symbol}</text>`;
   });
-  svg += `<text x="${cx}" y="${cy}" font-size="13" text-anchor="middle" fill="rgba(255,255,255,.5)">星盘</text></svg>`;
+  svg += `<text x="${cx}" y="${cy - 4}" font-size="14" text-anchor="middle" fill="rgba(255,255,255,.55)" letter-spacing="3">星盘</text>`;
+  svg += `<text x="${cx}" y="${cy + 16}" font-size="9" text-anchor="middle" fill="rgba(255,255,255,.3)">NATAL CHART</text>`;
+  svg += `</svg>`;
   container.innerHTML = svg;
 }
+
+// 星空粒子
+(function initStars() {
+  const stars = document.getElementById('stars');
+  const N = 120;
+  let html = '';
+  for (let i = 0; i < N; i++) {
+    const x = Math.random() * 100, y = Math.random() * 100;
+    const s = Math.random() * 2 + 1;
+    const o = Math.random() * .6 + .2;
+    html += `<span style="position:absolute;left:${x}%;top:${y}%;width:${s}px;height:${s}px;border-radius:50%;background:#fff;opacity:${o};animation:twinkle ${2 + Math.random() * 4}s ease-in-out ${Math.random() * 4}s infinite;"></span>`;
+  }
+  stars.innerHTML = html + '<style>@keyframes twinkle{0%,100%{opacity:.2}50%{opacity:.8}}</style>';
+})();
 </script>
 </body>
 </html>
