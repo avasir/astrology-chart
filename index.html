@@ -30,461 +30,370 @@
     color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
     padding: 0 20px 60px;
-    line-height: 1.6;
+    line-height: 1.7;
   }
-  .container { max-width: 1080px; margin: 0 auto; }
+  .container { max-width: 760px; margin: 0 auto; }
 
-  /* ===== 头部 ===== */
-  header { text-align: center; padding: 56px 0 28px; }
-  .logo { font-size: 2.6rem; font-weight: 800; letter-spacing: 2px;
+  header { text-align: center; padding: 44px 0 20px; }
+  .logo { font-size: 2.2rem; font-weight: 800; letter-spacing: 2px;
     background: linear-gradient(135deg, #e7c56a, #b48cf2, #7ea6ff);
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   }
-  .subtitle { color: var(--muted); margin-top: 8px; font-size: .95rem; }
+  .subtitle { color: var(--muted); margin-top: 6px; font-size: .9rem; }
 
-  /* ===== 输入卡片 ===== */
+  .steps { display: flex; justify-content: center; gap: 8px; margin: 24px 0 8px; }
+  .step-dot { display: flex; align-items: center; gap: 8px; }
+  .step-dot .circle {
+    width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+    font-size: .8rem; font-weight: 700; background: rgba(255,255,255,.06);
+    border: 1px solid var(--card-border); color: var(--muted); transition: all .3s;
+  }
+  .step-dot.active .circle { background: linear-gradient(135deg, #b48cf2, #7ea6ff); color: #fff; border-color: transparent; box-shadow: 0 0 14px rgba(126,166,255,.5); }
+  .step-dot.done .circle { background: rgba(124,201,138,.2); color: var(--earth); border-color: rgba(124,201,138,.4); }
+  .step-label { font-size: .72rem; color: var(--muted); }
+  .step-dot.active .step-label { color: var(--ink); }
+  .step-line { width: 36px; height: 1px; background: var(--card-border); align-self: center; }
+
+  .page { display: none; animation: fadeUp .4s ease; }
+  .page.show { display: block; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
   .panel {
     background: var(--card); border: 1px solid var(--card-border);
-    border-radius: 20px; padding: 30px; backdrop-filter: blur(10px);
-    margin-bottom: 26px;
+    border-radius: 20px; padding: 30px; backdrop-filter: blur(10px); margin-bottom: 22px;
   }
-  .panel h2 { font-size: 1.2rem; margin-bottom: 20px; color: var(--gold); letter-spacing: 1px; }
-  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .panel h2 { font-size: 1.15rem; margin-bottom: 18px; color: var(--gold); letter-spacing: 1px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .field label { display: block; font-size: .82rem; color: var(--muted); margin-bottom: 6px; }
   .field input, .field select {
-    width: 100%; padding: 11px 14px; border-radius: 12px;
+    width: 100%; padding: 12px 14px; border-radius: 12px;
     background: rgba(0,0,0,.3); border: 1px solid var(--card-border);
-    color: var(--ink); font-size: .95rem; outline: none;
-    transition: border-color .2s;
+    color: var(--ink); font-size: .95rem; outline: none; transition: border-color .2s;
   }
   .field input:focus, .field select:focus { border-color: var(--purple); }
-  .field input::placeholder { color: #5a5870; }
+  .field.full { grid-column: 1 / -1; }
   .btn-primary {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    margin-top: 22px; padding: 14px 40px; border: none; border-radius: 50px;
+    margin-top: 24px; width: 100%; padding: 15px 40px; border: none; border-radius: 50px;
     background: linear-gradient(135deg, #b48cf2, #7ea6ff); color: #fff;
     font-size: 1.05rem; font-weight: 700; cursor: pointer; letter-spacing: 1px;
-    transition: transform .2s, box-shadow .2s;
-    box-shadow: 0 8px 24px rgba(126,166,255,.3);
+    transition: transform .2s, box-shadow .2s; box-shadow: 0 8px 24px rgba(126,166,255,.3);
   }
   .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(180,140,242,.4); }
 
-  /* ===== 结果区 ===== */
-  #result { display: none; }
-  #result.show { display: block; }
-
-  .chart-visual {
-    position: relative; width: 100%; max-width: 420px; margin: 0 auto 10px; aspect-ratio: 1;
-  }
+  .chart-visual { width: 100%; max-width: 400px; margin: 0 auto; aspect-ratio: 1; }
   .chart-visual svg { width: 100%; height: 100%; }
+  .planet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 20px; }
+  .planet-card { background: rgba(0,0,0,.25); border: 1px solid var(--card-border); border-radius: 12px; padding: 12px; text-align: center; }
+  .planet-symbol { font-size: 1.4rem; }
+  .planet-name { font-size: .75rem; color: var(--muted); margin-top: 2px; }
+  .planet-sign { font-size: .95rem; font-weight: 700; margin-top: 3px; }
+  .planet-degree { font-size: .68rem; color: var(--muted); }
+  .planet-house { font-size: .66rem; color: var(--accent); margin-top: 2px; }
 
-  .planet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 18px; }
-  .planet-card {
-    background: rgba(0,0,0,.25); border: 1px solid var(--card-border); border-radius: 14px;
-    padding: 14px; text-align: center;
-  }
-  .planet-symbol { font-size: 1.5rem; }
-  .planet-name { font-size: .8rem; color: var(--muted); margin-top: 2px; }
-  .planet-sign { font-size: 1.05rem; font-weight: 700; margin-top: 4px; }
-  .planet-degree { font-size: .72rem; color: var(--muted); }
-  .planet-house { font-size: .7rem; color: var(--accent); margin-top: 2px; }
-
-  /* ===== 解读区 ===== */
-  .reading-section { margin-top: 22px; }
   .reading-block {
     background: rgba(0,0,0,.22); border: 1px solid var(--card-border);
     border-radius: 14px; padding: 18px 20px; margin-bottom: 14px;
   }
-  .reading-block h3 { font-size: 1rem; color: var(--gold); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
-  .reading-block h3 .tag {
-    font-size: .7rem; padding: 2px 8px; border-radius: 20px; font-weight: 500;
-  }
+  .reading-block h3 { font-size: 1rem; color: var(--gold); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tag { font-size: .68rem; padding: 2px 8px; border-radius: 20px; font-weight: 500; }
   .tag-fire { background: rgba(255,122,107,.18); color: var(--fire); }
   .tag-earth { background: rgba(124,201,138,.18); color: var(--earth); }
   .tag-air { background: rgba(126,166,255,.18); color: var(--air); }
   .tag-water { background: rgba(122,200,217,.18); color: var(--water); }
-  .reading-block p { font-size: .92rem; color: #cfcce0; line-height: 1.75; }
-  .reading-block p + p { margin-top: 8px; }
+  .reading-block p { font-size: .93rem; color: #cfcce0; line-height: 1.8; }
   .highlight { color: var(--gold); font-weight: 600; }
 
-  .empty { text-align: center; color: var(--muted); padding: 30px; }
+  .nav-btns { display: flex; gap: 12px; margin-top: 8px; }
+  .btn-secondary {
+    flex: 1; padding: 13px 20px; border-radius: 50px; cursor: pointer; font-size: .95rem;
+    background: rgba(255,255,255,.06); border: 1px solid var(--card-border); color: var(--ink);
+    transition: all .2s; text-align: center;
+  }
+  .btn-secondary:hover { border-color: var(--purple); }
+  .btn-secondary.primary { background: linear-gradient(135deg, #b48cf2, #7ea6ff); border: none; color: #fff; font-weight: 700; }
 </style>
 </head>
 <body>
 <div class="container">
   <header>
     <div class="logo">🔮 星盘看盘助手</div>
-    <div class="subtitle">输入出生信息，自动排盘 · 详细解读你的性格与命运蓝图</div>
+    <div class="subtitle">三步看懂你的星座命盘</div>
   </header>
 
-  <!-- 输入区 -->
-  <div class="panel">
-    <h2>✦ 出生信息</h2>
-    <div class="form-grid">
-      <div class="field">
-        <label>出生日期</label>
-        <input type="date" id="birthdate" value="2000-01-01">
-      </div>
-      <div class="field">
-        <label>出生时间</label>
-        <input type="time" id="birthtime" value="12:00">
-      </div>
-      <div class="field">
-        <label>出生城市（用于经度，可填任意城市）</label>
-        <input type="text" id="birthplace" placeholder="如：北京" value="北京">
-      </div>
-      <div class="field">
-        <label>时区（GMT+8 为北京时间）</label>
-        <select id="timezone">
-          <option value="8" selected>GMT+8 中国标准时间</option>
-          <option value="0">GMT+0 伦敦</option>
-          <option value="9">GMT+9 东京</option>
-          <option value="-5">GMT-5 纽约</option>
-          <option value="-8">GMT-8 洛杉矶</option>
-          <option value="1">GMT+1 巴黎</option>
-          <option value="5.5">GMT+5.5 印度</option>
-        </select>
-      </div>
-    </div>
-    <button class="btn-primary" id="btn-generate">✦ 生成我的星盘</button>
+  <div class="steps">
+    <div class="step-dot active" id="step1"><span class="circle">1</span><span class="step-label">输入信息</span></div>
+    <div class="step-line"></div>
+    <div class="step-dot" id="step2"><span class="circle">2</span><span class="step-label">星盘图</span></div>
+    <div class="step-line"></div>
+    <div class="step-dot" id="step3"><span class="circle">3</span><span class="step-label">完全解读</span></div>
   </div>
 
-  <!-- 结果区 -->
-  <div id="result">
+  <div class="page show" id="page1">
     <div class="panel">
-      <h2>✦ 星盘图</h2>
+      <h2>✦ 先告诉我你的出生信息</h2>
+      <div class="form-grid">
+        <div class="field"><label>出生日期</label><input type="date" id="birthdate" value="2000-01-01"></div>
+        <div class="field"><label>出生时间</label><input type="time" id="birthtime" value="12:00"></div>
+        <div class="field full"><label>出生地点（城市）</label><input type="text" id="birthplace" placeholder="如：北京、上海、广州…" value="北京"></div>
+        <div class="field full">
+          <label>时区</label>
+          <select id="timezone">
+            <option value="8" selected>GMT+8 中国标准时间</option>
+            <option value="0">GMT+0 伦敦</option>
+            <option value="9">GMT+9 东京</option>
+            <option value="-5">GMT-5 纽约</option>
+            <option value="-8">GMT-8 洛杉矶</option>
+            <option value="1">GMT+1 巴黎</option>
+            <option value="5.5">GMT+5.5 印度</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-primary" id="btn-generate">✦ 生成我的星盘 →</button>
+    </div>
+  </div>
+
+  <div class="page" id="page2">
+    <div class="panel">
+      <h2>✦ 你的星盘图</h2>
       <div class="chart-visual" id="chart-visual"></div>
       <div class="planet-grid" id="planet-grid"></div>
     </div>
-    <div class="panel reading-section">
-      <h2>✦ 详细解读</h2>
+    <div class="nav-btns">
+      <button class="btn-secondary" id="btn-back2">← 重新填写</button>
+      <button class="btn-secondary primary" id="btn-next3">查看完全解读 →</button>
+    </div>
+  </div>
+
+  <div class="page" id="page3">
+    <div class="panel">
+      <h2>✦ 你的完全解读</h2>
       <div id="reading"></div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn-secondary" id="btn-back3">← 返回星盘图</button>
+      <button class="btn-secondary primary" id="btn-restart">重新排盘 ↻</button>
     </div>
   </div>
 </div>
 
 <script>
-/* ================= 星座与行星基础数据 ================= */
 const SIGNS = [
-  { name: '白羊座', en: 'Aries', element: 'fire', range: [0, 30], quality: '开创', ruler: '火星', symbol: '♈', glyph: '♈' },
-  { name: '金牛座', en: 'Taurus', element: 'earth', range: [30, 60], quality: '固定', ruler: '金星', symbol: '♉', glyph: '♉' },
-  { name: '双子座', en: 'Gemini', element: 'air', range: [60, 90], quality: '变动', ruler: '水星', symbol: '♊', glyph: '♊' },
-  { name: '巨蟹座', en: 'Cancer', element: 'water', range: [90, 120], quality: '开创', ruler: '月亮', symbol: '♋', glyph: '♋' },
-  { name: '狮子座', en: 'Leo', element: 'fire', range: [120, 150], quality: '固定', ruler: '太阳', symbol: '♌', glyph: '♌' },
-  { name: '处女座', en: 'Virgo', element: 'earth', range: [150, 180], quality: '变动', ruler: '水星', symbol: '♍', glyph: '♍' },
-  { name: '天秤座', en: 'Libra', element: 'air', range: [180, 210], quality: '开创', ruler: '金星', symbol: '♎', glyph: '♎' },
-  { name: '天蝎座', en: 'Scorpio', element: 'water', range: [210, 240], quality: '固定', ruler: '冥王星', symbol: '♏', glyph: '♏' },
-  { name: '射手座', en: 'Sagittarius', element: 'fire', range: [240, 270], quality: '变动', ruler: '木星', symbol: '♐', glyph: '♐' },
-  { name: '摩羯座', en: 'Capricorn', element: 'earth', range: [270, 300], quality: '开创', ruler: '土星', symbol: '♑', glyph: '♑' },
-  { name: '水瓶座', en: 'Aquarius', element: 'air', range: [300, 330], quality: '固定', ruler: '天王星', symbol: '♒', glyph: '♒' },
-  { name: '双鱼座', en: 'Pisces', element: 'water', range: [330, 360], quality: '变动', ruler: '海王星', symbol: '♓', glyph: '♓' },
+  { name: '白羊座', element: 'fire', glyph: '♈' },
+  { name: '金牛座', element: 'earth', glyph: '♉' },
+  { name: '双子座', element: 'air', glyph: '♊' },
+  { name: '巨蟹座', element: 'water', glyph: '♋' },
+  { name: '狮子座', element: 'fire', glyph: '♌' },
+  { name: '处女座', element: 'earth', glyph: '♍' },
+  { name: '天秤座', element: 'air', glyph: '♎' },
+  { name: '天蝎座', element: 'water', glyph: '♏' },
+  { name: '射手座', element: 'fire', glyph: '♐' },
+  { name: '摩羯座', element: 'earth', glyph: '♑' },
+  { name: '水瓶座', element: 'air', glyph: '♒' },
+  { name: '双鱼座', element: 'water', glyph: '♓' },
 ];
-
 const PLANETS = [
-  { key: 'sun', name: '太阳', symbol: '☉', glyph: '☉' },
-  { key: 'moon', name: '月亮', symbol: '☽', glyph: '☽' },
-  { key: 'mercury', name: '水星', symbol: '☿', glyph: '☿' },
-  { key: 'venus', name: '金星', symbol: '♀', glyph: '♀' },
-  { key: 'mars', name: '火星', symbol: '♂', glyph: '♂' },
-  { key: 'jupiter', name: '木星', symbol: '♃', glyph: '♃' },
-  { key: 'saturn', name: '土星', symbol: '♄', glyph: '♄' },
-  { key: 'uranus', name: '天王星', symbol: '♅', glyph: '♅' },
-  { key: 'neptune', name: '海王星', symbol: '♆', glyph: '♆' },
-  { key: 'pluto', name: '冥王星', symbol: '♇', glyph: '♇' },
+  { key: 'sun', name: '太阳', symbol: '☉' },
+  { key: 'moon', name: '月亮', symbol: '☽' },
+  { key: 'mercury', name: '水星', symbol: '☿' },
+  { key: 'venus', name: '金星', symbol: '♀' },
+  { key: 'mars', name: '火星', symbol: '♂' },
+  { key: 'jupiter', name: '木星', symbol: '♃' },
+  { key: 'saturn', name: '土星', symbol: '♄' },
+  { key: 'uranus', name: '天王星', symbol: '♅' },
+  { key: 'neptune', name: '海王星', symbol: '♆' },
+  { key: 'pluto', name: '冥王星', symbol: '♇' },
 ];
-
 const ELEMENT_TAG = { fire: 'tag-fire', earth: 'tag-earth', air: 'tag-air', water: 'tag-water' };
 const ELEMENT_NAME = { fire: '火象', earth: '土象', air: '风象', water: '水象' };
 
-/* ================= 天文计算（简化 VSOP 近似） ================= */
-// 返回行星黄经（度，0-360）。精度足够确定星座。
 function planetLongitude(planetKey, jd) {
-  // 从 J2000 起算的天数
   const d = jd - 2451545.0;
-  // 各行星平黄经近似公式（简化，元素周期平均）
   const coeff = {
-    sun:      { L: 280.460 + 0.9856474 * d, per: 0 },
-    moon:     { L: 218.316 + 13.176396 * d, per: 0 },
-    mercury:  { L: 252.251 + 4.092334 * d, per: 0 },
-    venus:    { L: 181.980 + 1.602130 * d, per: 0 },
-    mars:     { L: 355.433 + 0.524033 * d, per: 0 },
-    jupiter:  { L: 34.351 + 0.083091 * d, per: 0 },
-    saturn:   { L: 50.077 + 0.033458 * d, per: 0 },
-    uranus:   { L: 314.055 + 0.011769 * d, per: 0 },
-    neptune:  { L: 304.348 + 0.005976 * d, per: 0 },
-    pluto:    { L: 238.929 + 0.003975 * d, per: 0 },
+    sun: 280.460 + 0.9856474 * d, moon: 218.316 + 13.176396 * d,
+    mercury: 252.251 + 4.092334 * d, venus: 181.980 + 1.602130 * d,
+    mars: 355.433 + 0.524033 * d, jupiter: 34.351 + 0.083091 * d,
+    saturn: 50.077 + 0.033458 * d, uranus: 314.055 + 0.011769 * d,
+    neptune: 304.348 + 0.005976 * d, pluto: 238.929 + 0.003975 * d,
   };
-  let L = coeff[planetKey].L;
-  // 太阳需要中心差修正（椭圆轨道）
-  if (planetKey === 'sun') {
-    const M = (357.529 + 0.9856003 * d) * Math.PI / 180;
-    L += 1.915 * Math.sin(M) + 0.020 * Math.sin(2 * M);
-  }
-  if (planetKey === 'moon') {
-    L += 6.289 * Math.sin((134.963 + 13.064993 * d) * Math.PI / 180); // 月球中心差
-  }
-  L = ((L % 360) + 360) % 360;
-  return L;
+  let L = coeff[planetKey];
+  if (planetKey === 'sun') { const M = (357.529 + 0.9856003 * d) * Math.PI / 180; L += 1.915 * Math.sin(M) + 0.020 * Math.sin(2 * M); }
+  if (planetKey === 'moon') { L += 6.289 * Math.sin((134.963 + 13.064993 * d) * Math.PI / 180); }
+  return ((L % 360) + 360) % 360;
 }
+function signOf(lon) { const l = ((lon % 360) + 360) % 360; return SIGNS[Math.floor(l / 30) % 12]; }
+function degreeInSign(lon) { return ((lon % 360) + 360) % 360 % 30; }
 
-function signOf(longitude) {
-  const l = ((longitude % 360) + 360) % 360;
-  return SIGNS[Math.floor(l / 30) % 12];
-}
-
-function degreeInSign(longitude) {
-  const l = ((longitude % 360) + 360) % 360;
-  return l % 30;
-}
-
-/* ================= 城市经度（简化映射） ================= */
 const CITY_LON = {
   '北京': 116.4, '上海': 121.5, '广州': 113.3, '深圳': 114.1, '成都': 104.1,
   '杭州': 120.2, '武汉': 114.3, '西安': 108.9, '重庆': 106.5, '南京': 118.8,
   '天津': 117.2, '香港': 114.2, '台北': 121.5, '伦敦': -0.1, '纽约': -74.0,
   '东京': 139.7, '巴黎': 2.35, '洛杉矶': -118.2, '悉尼': 151.2, '莫斯科': 37.6,
 };
-
-/* ================= 宫位计算（等宫制简化） ================= */
-// 以上升点（ASC）为第一宫起点，每宫 30 度
-function computeHouses(ascLongitude) {
-  const houses = [];
-  for (let i = 0; i < 12; i++) {
-    const cusp = ((ascLongitude + i * 30) % 360 + 360) % 360;
-    houses.push(cusp);
-  }
-  return houses;
-}
-
-// 计算上升点：基于出生时间（地方恒星时近似）
-function computeAscendant(jd, longitude, timezone) {
-  // 地方平太阳时角（简化）：格林尼治恒星时 + 经度
+function computeAscendant(jd, longitude) {
   const gmst = (280.46061837 + 360.98564736629 * (jd - 2451545.0)) % 360;
-  const lst = (gmst + longitude + 360) % 360;
-  return ((lst % 360) + 360) % 360;
+  return ((gmst + longitude + 360) % 360 + 360) % 360;
 }
-
-function houseOf(longitude, houses) {
-  let prevCusp = houses[0];
-  for (let i = 0; i < 12; i++) {
-    const curCusp = houses[i];
-    const nextCusp = houses[(i + 1) % 12];
-    if (isBetween(longitude, curCusp, nextCusp)) return i + 1;
-  }
-  return 1;
-}
-
+function computeHouses(asc) { const h = []; for (let i = 0; i < 12; i++) h.push(((asc + i * 30) % 360 + 360) % 360); return h; }
+function houseOf(lon, houses) { for (let i = 0; i < 12; i++) if (isBetween(lon, houses[i], houses[(i + 1) % 12])) return i + 1; return 1; }
 function isBetween(lon, a, b) {
-  lon = ((lon % 360) + 360) % 360;
-  a = ((a % 360) + 360) % 360;
-  b = ((b % 360) + 360) % 360;
+  lon = ((lon % 360) + 360) % 360; a = ((a % 360) + 360) % 360; b = ((b % 360) + 360) % 360;
   if (a < b) return lon >= a && lon < b;
-  return lon >= a || lon < b; // 跨 0 度
+  return lon >= a || lon < b;
 }
 
-/* ================= 解读语料库 ================= */
 const SIGN_READING = {
-  '白羊座': '你天生热情果敢，行动力十足，喜欢开创和挑战。你是天生的先锋，面对困难不退缩，但也要注意急躁和冲动带来的摩擦。',
-  '金牛座': '你踏实稳健，重视安全感与物质享受，审美出众。你一旦认定目标就会坚定前行，但有时会因固执而难以变通。',
-  '双子座': '你思维敏捷、好奇心旺盛，善于沟通与学习，是信息的传递者。你的多面性能让你游刃有余，但也需警惕注意力分散。',
-  '巨蟹座': '你温柔细腻，情感丰富，家庭和归属感对你至关重要。你极具共情力和保护欲，但情绪波动时容易陷入自我防卫。',
-  '狮子座': '你自信慷慨，富有领导力和创造力，天生是舞台的中心。你渴望被认可，光芒四射，但也要学会倾听他人。',
-  '处女座': '你细致严谨、追求完美，分析能力超群。你善于发现问题并解决，是可靠的执行者，但别让挑剔和焦虑拖累自己。',
-  '天秤座': '你优雅平和，重视和谐与公平，是天生的外交家。你懂得平衡各方，审美出众，但犹豫不决是你的软肋。',
-  '天蝎座': '你深沉专注、洞察力极强，情感浓烈且极具韧性。你善于看透本质，执着于深度联结，但需学习放下控制。',
-  '射手座': '你乐观豁达、热爱自由，追求智慧与远方。你是天生的探索者和哲人，但坦率直言的你有时会忽略他人感受。',
-  '摩羯座': '你自律坚韧、目标明确，是脚踏实地的攀登者。你有强大的责任心和毅力，但也要记得适时放松、善待自己。',
-  '水瓶座': '你独立创新、思想前卫，追求自由与进步。你是打破常规的改革者，充满人道主义关怀，但有时显得疏离。',
-  '双鱼座': '你敏感慈悲、想象力丰富，极具艺术天赋和灵性。你善于共情与奉献，但需学会设立边界、保护自己。',
+  '白羊座': '你是个行动派，想到就做，热情直接，天生喜欢冲在前面。脾气来得快去得也快，不太会记仇，就是有时候容易冲动。',
+  '金牛座': '你踏实稳重，喜欢稳稳当当的生活，对吃穿住行都挺讲究。认定的事九头牛拉不回来，缺点是有点固执，不太爱变化。',
+  '双子座': '你脑子转得快，好奇心重，特别能聊，学东西也快。兴趣广泛让你很受欢迎，不过也容易三分钟热度，坐不太住。',
+  '巨蟹座': '你心思细腻，重感情，特别顾家。你天生会照顾人，也很念旧，就是情绪比较敏感，容易想得多。',
+  '狮子座': '你自信大方，有领导范儿，走到哪都自带气场。你喜欢被肯定、被看见，慷慨仗义，就是有点爱面子。',
+  '处女座': '你做事认真仔细，追求完美，眼里揉不得沙子。你靠谱到让人放心，不过也容易对自己和别人要求太高，有点累。',
+  '天秤座': '你温和优雅，很会做人，最怕尴尬和冲突。你审美在线，讲公平，就是做决定时容易纠结、摇摆。',
+  '天蝎座': '你外表冷静，内心其实很深情、很专注。你看人看事特别准，认准了就特别执着，只是有时候会把情绪藏得太深。',
+  '射手座': '你乐观开朗，爱自由爱冒险，心很大。你相信诗和远方，不喜欢被束缚，就是说话太直，有时会得罪人。',
+  '摩羯座': '你自律上进，目标感很强，特别能吃苦。你做事靠谱，是那种能扛事的人，不过容易把自己绷得太紧。',
+  '水瓶座': '你想法独特，不随大流，脑子永远有新点子。你重视自由和朋友，就是有时候显得有点距离感。',
+  '双鱼座': '你心软善良，特别有想象力，艺术细胞很足。你很容易共情别人，也愿意付出，就是有时候分不清现实和幻想。',
 };
-
 const HOUSE_READING = {
-  1: '第一宫（命宫）—— 代表你的外在形象、气质和给人的第一印象，是你人生的起点和面具。',
-  2: '第二宫（财帛宫）—— 关乎你的金钱观、价值观和物质安全感，是你如何积累资源的领域。',
-  3: '第三宫（兄弟宫）—— 象征沟通、学习、兄弟姐妹与短途旅行，是你与世界交换信息的方式。',
-  4: '第四宫（田宅宫）—— 关乎家庭、根基、房产与内在安全感，是你心灵的归属所在。',
-  5: '第五宫（子女宫）—— 象征恋爱、创造力、娱乐与自我表达，是你发光和享受生命的地方。',
-  6: '第六宫（奴仆宫）—— 关乎工作、健康、日常习惯与自我管理，是你服务与精进的领域。',
-  7: '第七宫（夫妻宫）—— 象征伴侣关系、合作与契约，是你如何与他人建立紧密联结。',
-  8: '第八宫（疾厄宫）—— 关乎深层资源、变革、性与他人财富，是你蜕变与重生的领域。',
-  9: '第九宫（迁移宫）—— 象征高等教育、哲学、远行与信仰，是你追寻生命意义的领域。',
-  10: '第十宫（官禄宫）—— 关乎事业、社会地位与人生目标，是你对世界作出的贡献与成就。',
-  11: '第十一宫（福德宫）—— 象征友谊、社群、理想与未来愿景，是你与志同道合者连接的领域。',
-  12: '第十二宫（玄秘宫）—— 关乎潜意识、灵性、隐秘与放下，是你内在修行的领域。',
+  1: '第一宫管你的外在形象和给人的第一印象，相当于你的"门面"。',
+  2: '第二宫管你的金钱和价值观，也就是你怎么挣钱、怎么花钱。',
+  3: '第三宫管沟通和学习，还有兄弟姐妹和身边的小圈子。',
+  4: '第四宫管家庭和安全感，是你内心最想回去的那个港湾。',
+  5: '第五宫管恋爱、创意和玩乐，是你放松和发光的地方。',
+  6: '第六宫管工作和健康，也就是你每天怎么过日子。',
+  7: '第七宫管婚姻和合作，是你怎么和别人建立亲密关系。',
+  8: '第八宫管深度连接和共同财产，也代表人生的转折和蜕变。',
+  9: '第九宫管远行、学习和信仰，是你追求更高意义的地方。',
+  10: '第十宫管事业和社会地位，是你这辈子想做出什么成绩。',
+  11: '第十一宫管朋友和理想，是你和志同道合的人一起做的事。',
+  12: '第十二宫管内心世界和潜意识，是你需要独处和放下的事情。',
 };
-
 const PLANET_MEANING = {
-  '太阳': '代表你的核心自我、生命力和人生目标，是星盘中最核心的驱动力。',
-  '月亮': '代表你的情绪、内心需求、安全感和潜意识，是你情感世界的底色。',
-  '水星': '代表你的思维模式、沟通方式和学习能力，是你如何思考与表达。',
-  '金星': '代表你的爱情观、审美和价值观，是你如何吸引与体验美好。',
-  '火星': '代表你的行动力、欲望和竞争方式，是你如何追求与捍卫。',
-  '木星': '代表你的幸运、扩张和成长，是你获得机会与智慧的领域。',
-  '土星': '代表你的责任、限制和人生功课，是你需要耐心磨砺的地方。',
-  '天王星': '代表你的独立、变革和独创性，是你突破常规的力量。',
-  '海王星': '代表你的梦想、灵性和想象力，是你超越现实的境界。',
-  '冥王星': '代表你的蜕变、深层力量和重生，是你生命中最深刻的转化。',
+  '太阳': '代表你的核心性格和人生主线，是"你这个人"最根本的样子。',
+  '月亮': '代表你的内心情绪和真实需求，是你不开心时最想躲进去的地方。',
+  '水星': '代表你怎么想、怎么说、怎么学，是你的脑子和嘴。',
+  '金星': '代表你怎么谈恋爱、喜欢什么、觉得什么好看，是你的审美和爱的方式。',
+  '火星': '代表你的行动力和脾气，是你想做什么时的冲劲和方式。',
+  '木星': '代表你的好运和成长方向，是你在哪些地方容易遇到机会。',
+  '土星': '代表你的压力和人生课题，是那些需要你耐心扛过去的事。',
+  '天王星': '代表你的独特和叛逆，是你打破常规、追求自由的一面。',
+  '海王星': '代表你的梦想和灵感，是你感性、浪漫、爱幻想的一面。',
+  '冥王星': '代表你的深层力量和蜕变，是你最深刻、最能绝地重生的一面。',
 };
 
-/* ================= 主流程 ================= */
-const btnGenerate = document.getElementById('btn-generate');
-btnGenerate.addEventListener('click', generate);
+function showPage(n) {
+  [1,2,3].forEach(i => {
+    document.getElementById('page' + i).classList.toggle('show', i === n);
+    document.getElementById('step' + i).classList.toggle('active', i === n);
+    if (i < n) document.getElementById('step' + i).classList.add('done');
+    else document.getElementById('step' + i).classList.remove('done');
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+let currentData = null;
 
-function generate() {
+document.getElementById('btn-generate').addEventListener('click', () => {
   const dateStr = document.getElementById('birthdate').value;
   const timeStr = document.getElementById('birthtime').value || '12:00';
   const place = document.getElementById('birthplace').value.trim() || '北京';
   const tz = parseFloat(document.getElementById('timezone').value);
-
-  if (!dateStr) { alert('请选择出生日期'); return; }
-
+  if (!dateStr) { alert('请先选择出生日期'); return; }
   const [y, m, d] = dateStr.split('-').map(Number);
   const [hh, mm] = timeStr.split(':').map(Number);
-
-  // 转成 UTC 时刻的儒略日
   const localDate = new Date(Date.UTC(y, m - 1, d, hh, mm, 0));
   const utcMs = localDate.getTime() - tz * 3600 * 1000;
   const jd = utcMs / 86400000 + 2440587.5;
-
-  // 城市经度
   const lon = CITY_LON[place] || 116.4;
-
-  // 上升点
-  const asc = computeAscendant(jd, lon, tz);
+  const asc = computeAscendant(jd, lon);
   const ascSign = signOf(asc);
   const houses = computeHouses(asc);
-
-  // 各行星
   const planets = PLANETS.map(p => {
     const l = planetLongitude(p.key, jd);
-    const s = signOf(l);
-    const deg = degreeInSign(l);
-    const house = houseOf(l, houses);
-    return { ...p, longitude: l, sign: s, degree: deg, house };
+    return { ...p, longitude: l, sign: signOf(l), degree: degreeInSign(l), house: houseOf(l, houses) };
   });
+  currentData = { planets, ascSign, houses, place };
+  renderChart();
+  renderReading();
+  showPage(2);
+});
 
-  render(planets, ascSign, houses);
-}
+document.getElementById('btn-next3').addEventListener('click', () => showPage(3));
+document.getElementById('btn-back2').addEventListener('click', () => showPage(1));
+document.getElementById('btn-back3').addEventListener('click', () => showPage(2));
+document.getElementById('btn-restart').addEventListener('click', () => showPage(1));
 
-function render(planets, ascSign, houses) {
-  const result = document.getElementById('result');
-  result.classList.add('show');
-
-  // 星盘图
+function renderChart() {
+  const { planets, houses } = currentData;
   drawChart(planets, houses);
-
-  // 行星卡片
-  const grid = document.getElementById('planet-grid');
-  grid.innerHTML = planets.map(p => `
+  document.getElementById('planet-grid').innerHTML = planets.map(p => `
     <div class="planet-card">
       <div class="planet-symbol">${p.symbol}</div>
       <div class="planet-name">${p.name}</div>
       <div class="planet-sign">${p.sign.glyph} ${p.sign.name}</div>
       <div class="planet-degree">${p.degree.toFixed(1)}°</div>
       <div class="planet-house">第 ${p.house} 宫</div>
-    </div>
-  `).join('');
-
-  // 解读
-  const reading = document.getElementById('reading');
+    </div>`).join('');
+}
+function renderReading() {
+  const { planets, ascSign } = currentData;
   let html = '';
-
-  // 上升星座解读
-  html += readingBlock('上升星座 · ' + ascSign.name + ' ' + ascSign.glyph, ascSign.element,
-    `你的上升星座是<span class="highlight">${ascSign.name}</span>，它决定了你给外界的第一印象，是你人格的"面具"。${SIGN_READING[ascSign.name]}<br><span class="highlight">上升点落在第 1 宫</span>——${HOUSE_READING[1]}`);
-
-  // 太阳 / 月亮 / 水星 / 金星 / 火星 详细解读
+  html += block('你的上升星座：' + ascSign.name + ' ' + ascSign.glyph, ascSign.element,
+    `上升星座就是你给人的第一印象，相当于你的"门面"。你的上升是<span class="highlight">${ascSign.name}</span>——${SIGN_READING[ascSign.name]}`);
   ['太阳', '月亮', '水星', '金星', '火星'].forEach(name => {
     const p = planets.find(x => x.name === name);
-    html += readingBlock(name + ' · ' + p.sign.name + ' ' + p.sign.glyph, p.sign.element,
-      `<span class="highlight">${name}落在${p.sign.name}（第 ${p.house} 宫）</span>：${PLANET_MEANING[name]}<br>${SIGN_READING[p.sign.name]}<br><span class="highlight">宫位含义</span>：${HOUSE_READING[p.house]}`);
+    html += block(name + '落在' + p.sign.name + ' ' + p.sign.glyph, p.sign.element,
+      `<span class="highlight">${PLANET_MEANING[name]}</span><br>它落在${p.sign.name}，说明——${SIGN_READING[p.sign.name]}<br>同时它待在你的第 ${p.house} 宫，意味着这些特质会体现在：${HOUSE_READING[p.house]}`);
   });
-
-  // 外行星（社会/时代行星）解读
   ['木星', '土星', '天王星', '海王星', '冥王星'].forEach(name => {
     const p = planets.find(x => x.name === name);
-    html += readingBlock(name + ' · ' + p.sign.name + ' ' + p.sign.glyph, p.sign.element,
-      `<span class="highlight">${name}落在${p.sign.name}（第 ${p.house} 宫）</span>：${PLANET_MEANING[name]}<br>${SIGN_READING[p.sign.name]}<br><span class="highlight">宫位含义</span>：${HOUSE_READING[p.house]}`);
+    html += block(name + '落在' + p.sign.name + ' ' + p.sign.glyph, p.sign.element,
+      `<span class="highlight">${PLANET_MEANING[name]}</span><br>它落在${p.sign.name}，在第 ${p.house} 宫——${HOUSE_READING[p.house]}`);
   });
-
-  // 元素分布分析
-  const elementCount = { fire: 0, earth: 0, air: 0, water: 0 };
-  planets.forEach(p => elementCount[p.sign.element]++);
-  const dominant = Object.keys(elementCount).sort((a, b) => elementCount[b] - elementCount[a])[0];
-  const dominantName = ELEMENT_NAME[dominant];
-  html += readingBlock('元素能量分布', 'air',
-    `你的星盘中，<span class="highlight">${dominantName}元素（${elementCount[dominant]} 颗行星）</span>能量最突出。` +
-    (dominant === 'fire' ? '火象能量强，你充满热情与行动力，是天生的开拓者，但要留意冲动。' :
-     dominant === 'earth' ? '土象能量强，你务实稳重、注重实际，是可靠的实践者，但需避免过于保守。' :
-     dominant === 'air' ? '风象能量强，你思维活跃、善于沟通，是理性的思考者，但可能过于理想化。' :
-     '水象能量强，你情感细腻、直觉敏锐，是深度的感受者，但需注意情绪化。'));
-
-  reading.innerHTML = html;
-  result.scrollIntoView({ behavior: 'smooth' });
+  const cnt = { fire: 0, earth: 0, air: 0, water: 0 };
+  planets.forEach(p => cnt[p.sign.element]++);
+  const dominant = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+  const tips = {
+    fire: '你身上火象能量最强，说明你热情、有冲劲、说干就干，是个天生的行动派，就是得注意别太急躁。',
+    earth: '你身上土象能量最强，说明你踏实、务实、靠谱，做事稳扎稳打，就是有时候会显得太保守。',
+    air: '你身上风象能量最强，说明你脑子灵活、爱思考、善沟通，就是容易想太多、行动慢半拍。',
+    water: '你身上水象能量最强，说明你感性、细腻、直觉准，特别能共情，就是情绪容易波动。',
+  };
+  html += block('你的性格底色', dominant, `在你的星盘里，<span class="highlight">${ELEMENT_NAME[dominant]}元素</span>（${cnt[dominant]} 颗行星）占比最高。${tips[dominant]}`);
+  document.getElementById('reading').innerHTML = html;
 }
-
-function readingBlock(title, element, content) {
-  return `<div class="reading-block">
-    <h3>${title} <span class="tag ${ELEMENT_TAG[element] || ''}">${ELEMENT_NAME[element] || ''}</span></h3>
-    <p>${content}</p>
-  </div>`;
+function block(title, element, content) {
+  return `<div class="reading-block"><h3>${title} <span class="tag ${ELEMENT_TAG[element] || ''}">${ELEMENT_NAME[element] || ''}</span></h3><p>${content}</p></div>`;
 }
-
-/* ================= 星盘 SVG 绘制 ================= */
 function drawChart(planets, houses) {
   const container = document.getElementById('chart-visual');
-  const size = 420;
-  const cx = size / 2, cy = size / 2;
-  const rOuter = size / 2 - 20;
-  const rZodiac = rOuter - 30;
-  const rHouse = rOuter - 60;
-  const rInner = rOuter - 90;
-
+  const size = 400, cx = 200, cy = 200;
+  const rOuter = 180, rZodiac = 150, rHouse = 120, rInner = 90;
   let svg = `<svg viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg">`;
   svg += `<circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="1.5"/>`;
-  svg += `<circle cx="${cx}" cy="${cy}" r="${rZodiac}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1"/>`;
-  svg += `<circle cx="${cx}" cy="${cy}" r="${rHouse}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1"/>`;
-  svg += `<circle cx="${cx}" cy="${cy}" r="${rInner}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="1"/>`;
-
-  // 宫位分割线
+  svg += `<circle cx="${cx}" cy="${cy}" r="${rZodiac}" fill="none" stroke="rgba(255,255,255,.12)"/>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="${rHouse}" fill="none" stroke="rgba(255,255,255,.12)"/>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="${rInner}" fill="none" stroke="rgba(255,255,255,.08)"/>`;
   for (let i = 0; i < 12; i++) {
-    const angle = (i * 30 - 90) * Math.PI / 180;
-    const x1 = cx + Math.cos(angle) * rInner;
-    const y1 = cy + Math.sin(angle) * rInner;
-    const x2 = cx + Math.cos(angle) * rOuter;
-    const y2 = cy + Math.sin(angle) * rOuter;
-    svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(255,255,255,.1)" stroke-width="1"/>`;
+    const a = (i * 30 - 90) * Math.PI / 180;
+    svg += `<line x1="${cx + Math.cos(a) * rInner}" y1="${cy + Math.sin(a) * rInner}" x2="${cx + Math.cos(a) * rOuter}" y2="${cy + Math.sin(a) * rOuter}" stroke="rgba(255,255,255,.1)"/>`;
   }
-
-  // 星座符号（黄道环）
   SIGNS.forEach((s, i) => {
-    const angle = (i * 30 - 75) * Math.PI / 180;
-    const x = cx + Math.cos(angle) * (rZodiac + (rOuter - rZodiac) / 2);
-    const y = cy + Math.sin(angle) * (rZodiac + (rOuter - rZodiac) / 2);
-    svg += `<text x="${x}" y="${y}" font-size="15" text-anchor="middle" dominant-baseline="middle" fill="rgba(231,197,106,.85)">${s.glyph}</text>`;
+    const a = (i * 30 - 75) * Math.PI / 180;
+    svg += `<text x="${cx + Math.cos(a) * 165}" y="${cy + Math.sin(a) * 165}" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="rgba(231,197,106,.85)">${s.glyph}</text>`;
   });
-
-  // 行星位置
+  const colors = { '太阳':'#ffd86b','月亮':'#c8d6e8','水星':'#9bd4b0','金星':'#f2a8c0','火星':'#ff7a6b','木星':'#c9a06b','土星':'#9a97b0','天王星':'#7ea6ff','海王星':'#7ac8d9','冥王星':'#b48cf2' };
   planets.forEach(p => {
-    const angle = (p.longitude - 90) * Math.PI / 180;
-    const r = (rHouse + rInner) / 2;
-    const x = cx + Math.cos(angle) * r;
-    const y = cy + Math.sin(angle) * r;
-    const color = { '太阳': '#ffd86b', '月亮': '#c8d6e8', '水星': '#9bd4b0', '金星': '#f2a8c0', '火星': '#ff7a6b', '木星': '#c9a06b', '土星': '#9a97b0', '天王星': '#7ea6ff', '海王星': '#7ac8d9', '冥王星': '#b48cf2' }[p.name] || '#fff';
-    svg += `<circle cx="${x}" cy="${y}" r="4" fill="${color}"/>`;
-    svg += `<text x="${x + 10}" y="${y - 4}" font-size="12" fill="${color}">${p.symbol}</text>`;
+    const a = (p.longitude - 90) * Math.PI / 180;
+    const r = 105, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+    const c = colors[p.name] || '#fff';
+    svg += `<circle cx="${x}" cy="${y}" r="4" fill="${c}"/><text x="${x + 10}" y="${y - 4}" font-size="12" fill="${c}">${p.symbol}</text>`;
   });
-
-  // 中心
-  svg += `<text x="${cx}" y="${cy}" font-size="13" text-anchor="middle" fill="rgba(255,255,255,.5)">星盘</text>`;
-  svg += `</svg>`;
+  svg += `<text x="${cx}" y="${cy}" font-size="13" text-anchor="middle" fill="rgba(255,255,255,.5)">星盘</text></svg>`;
   container.innerHTML = svg;
 }
-
-// 初始化默认生成一次
-window.addEventListener('load', () => {
-  generate();
-});
 </script>
 </body>
 </html>
