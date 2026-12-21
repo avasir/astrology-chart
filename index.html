@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🔮 星盘看盘助手</title>
+<title>📈 涨停姐看盘</title>
 <style>
   :root {
     --bg: #070812;
@@ -126,8 +126,10 @@
   .chart-wrap { display: flex; justify-content: center; }
   .chart-visual { width: 100%; max-width: 430px; aspect-ratio: 1; filter: drop-shadow(0 0 30px rgba(180,140,242,.18)); }
   .chart-visual svg { width: 100%; height: 100%; }
-  .planet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; margin-top: 26px; }
-  .planet-card {
+  .aspect-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 18px; margin-top: 20px; }
+  .aspect-legend .leg { display: flex; align-items: center; gap: 7px; font-size: .74rem; color: var(--muted); }
+  .aspect-legend .leg i { display: inline-block; width: 22px; height: 2px; border-radius: 2px; }
+  .planet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; margin-top: 26px; }  .planet-card {
     background: rgba(0,0,0,.28); border: 1px solid var(--card-border); border-radius: 14px;
     padding: 16px 10px; text-align: center; transition: all .25s; position: relative; overflow: hidden;
   }
@@ -183,7 +185,7 @@
 
 <div class="container">
   <header>
-    <div class="logo">🔮 星盘看盘助手</div>
+    <div class="logo">📈 涨停姐看盘</div>
     <div class="subtitle">三步 · 看懂你的星座命盘</div>
   </header>
 
@@ -223,6 +225,7 @@
     <div class="panel">
       <h2>✦ 你的星盘图</h2>
       <div class="chart-wrap"><div class="chart-visual" id="chart-visual"></div></div>
+      <div class="aspect-legend" id="aspect-legend"></div>
       <div class="planet-grid" id="planet-grid"></div>
     </div>
     <div class="nav-btns">
@@ -395,6 +398,13 @@ document.getElementById('btn-restart').addEventListener('click', () => showPage(
 function renderChart() {
   const { planets, houses } = currentData;
   drawChart(planets, houses);
+  document.getElementById('aspect-legend').innerHTML = [
+    { c: 'rgba(126,166,255,.55)',  t: '合相（0°）' },
+    { c: 'rgba(124,201,138,.6)',   t: '六分相（60°）' },
+    { c: 'rgba(255,122,107,.55)',  t: '四分相（90°）' },
+    { c: 'rgba(232,198,106,.6)',   t: '三分相（120°）' },
+    { c: 'rgba(180,140,242,.55)',  t: '对分相（180°）' },
+  ].map(l => `<span class="leg"><i style="background:${l.c}"></i>${l.t}</span>`).join('');
   document.getElementById('planet-grid').innerHTML = planets.map(p => `
     <div class="planet-card">
       <div class="planet-symbol">${p.symbol}</div>
@@ -472,14 +482,42 @@ function drawChart(planets, houses) {
     const a = (i * 30 - 75) * Math.PI / 180;
     svg += `<text x="${cx + Math.cos(a) * 180}" y="${cy + Math.sin(a) * 180}" font-size="15" text-anchor="middle" dominant-baseline="middle" fill="rgba(232,198,106,.9)">${s.glyph}</text>`;
   });
-  // 行星
-  planets.forEach(p => {
+  // 行星相位连线（把所有行星连成一张网）
+  const pos = planets.map(p => {
     const a = (p.longitude - 90) * Math.PI / 180;
     const r = 112, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+    return { ...p, x, y, a };
+  });
+  // 相位角度判断 + 连线样式
+  const ASPECTS = [
+    { angle: 0,   orb: 8,  color: 'rgba(126,166,255,.55)', width: 1.8, label: '合相' },
+    { angle: 60,  orb: 6,  color: 'rgba(124,201,138,.6)',  width: 1.4, label: '六分相' },
+    { angle: 90,  orb: 6,  color: 'rgba(255,122,107,.55)', width: 1.4, label: '四分相' },
+    { angle: 120, orb: 6,  color: 'rgba(232,198,106,.6)',  width: 1.8, label: '三分相' },
+    { angle: 180, orb: 6,  color: 'rgba(180,140,242,.55)', width: 1.4, label: '对分相' },
+  ];
+  function aspectBetween(l1, l2) {
+    let diff = Math.abs(((l1 - l2) % 360) + 360) % 360;
+    if (diff > 180) diff = 360 - diff;
+    for (const a of ASPECTS) {
+      if (Math.abs(diff - a.angle) <= a.orb) return a;
+    }
+    return null;
+  }
+  // 先画连线（在行星点下面）
+  for (let i = 0; i < pos.length; i++) {
+    for (let j = i + 1; j < pos.length; j++) {
+      const asp = aspectBetween(pos[i].longitude, pos[j].longitude);
+      if (!asp) continue;
+      svg += `<line x1="${pos[i].x}" y1="${pos[i].y}" x2="${pos[j].x}" y2="${pos[j].y}" stroke="${asp.color}" stroke-width="${asp.width}" opacity=".7"/>`;
+    }
+  }
+  // 行星
+  pos.forEach(p => {
     const c = colors[p.name] || '#fff';
-    svg += `<circle cx="${x}" cy="${y}" r="5" fill="${c}" stroke="rgba(0,0,0,.3)" stroke-width="1"/>`;
-    svg += `<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="${c}" opacity=".35"/>`;
-    svg += `<text x="${x + 13}" y="${y - 5}" font-size="13" fill="${c}" font-weight="700">${p.symbol}</text>`;
+    svg += `<circle cx="${p.x}" cy="${p.y}" r="5" fill="${c}" stroke="rgba(0,0,0,.3)" stroke-width="1"/>`;
+    svg += `<circle cx="${p.x}" cy="${p.y}" r="9" fill="none" stroke="${c}" opacity=".35"/>`;
+    svg += `<text x="${p.x + 13}" y="${p.y - 5}" font-size="13" fill="${c}" font-weight="700">${p.symbol}</text>`;
   });
   svg += `<text x="${cx}" y="${cy - 4}" font-size="14" text-anchor="middle" fill="rgba(255,255,255,.55)" letter-spacing="3">星盘</text>`;
   svg += `<text x="${cx}" y="${cy + 16}" font-size="9" text-anchor="middle" fill="rgba(255,255,255,.3)">NATAL CHART</text>`;
