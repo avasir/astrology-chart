@@ -431,7 +431,7 @@ const OBLIQUITY = 23.4392911; // 黄赤交角（J2000，度）
 
 // 格林尼治恒星时（度）
 function gmst(jd) {
-  const T = jdToT(jd);
+  const T = (jd - 2451545.0) / 36525.0;
   const g = 280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * T * T;
   return norm360(g);
 }
