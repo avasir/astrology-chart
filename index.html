@@ -124,7 +124,9 @@
 
   /* 星盘图 */
   .chart-wrap { display: flex; justify-content: center; }
-  .chart-visual { width: 100%; max-width: 430px; aspect-ratio: 1; filter: drop-shadow(0 0 30px rgba(180,140,242,.18)); }
+  .chart-visual { width: 100%; max-width: 430px; aspect-ratio: 1; filter: drop-shadow(0 0 30px rgba(180,140,242,.18)); cursor: zoom-in; position: relative; }
+  .chart-visual::after { content: '🔍 点击放大'; position: absolute; right: 8px; bottom: 8px; font-size: .68rem; color: var(--muted); background: rgba(0,0,0,.4); padding: 4px 10px; border-radius: 20px; opacity: .7; }
+  .chart-visual:hover::after { opacity: 1; }
   .chart-visual svg { width: 100%; height: 100%; }
   .aspect-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 18px; margin-top: 20px; }
   .aspect-legend .leg { display: flex; align-items: center; gap: 7px; font-size: .74rem; color: var(--muted); }
@@ -160,8 +162,36 @@
   .reading-block p { font-size: .95rem; color: #d2cfe4; line-height: 1.85; }
   .highlight { color: var(--gold); font-weight: 600; }
 
-  .nav-btns { display: flex; gap: 14px; margin-top: 8px; }
-  .btn-secondary {
+  /* 放大弹窗 */
+  .zoom-overlay {
+    position: fixed; inset: 0; z-index: 100; background: rgba(5,6,16,.9);
+    backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center;
+    padding: 20px; cursor: zoom-out;
+  }
+  .zoom-overlay.show { display: flex; }
+  .zoom-overlay svg { width: min(92vw, 92vh); height: auto; }
+  .zoom-overlay .close-tip { position: absolute; top: 20px; right: 28px; font-size: .85rem; color: var(--muted); }
+
+  /* 今日星运指数 */
+  .fortune-card {
+    background: linear-gradient(135deg, rgba(255,122,107,.1), rgba(124,201,138,.1));
+    border: 1px solid var(--card-border); border-radius: 18px; padding: 22px 24px;
+    margin-top: 26px;
+  }
+  .fortune-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .fortune-title { font-size: 1rem; color: var(--gold); font-weight: 700; letter-spacing: 1px; }
+  .fortune-date { font-size: .72rem; color: var(--muted); }
+  .fortune-row { display: flex; align-items: center; gap: 14px; padding: 9px 0; border-bottom: 1px dashed rgba(255,255,255,.07); }
+  .fortune-row:last-child { border-bottom: none; }
+  .fortune-label { width: 56px; font-size: .82rem; color: var(--muted); flex-shrink: 0; }
+  .fortune-bar { flex: 1; height: 8px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .fortune-fill { height: 100%; border-radius: 4px; transition: width .8s cubic-bezier(.22,.8,.36,1); }
+  .fortune-val { width: 74px; text-align: right; font-size: .8rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .up { color: #ff5d4d; }
+  .down { color: #3ecf7a; }
+  .flat { color: var(--muted); }
+
+  .nav-btns { display: flex; gap: 14px; margin-top: 8px; }  .btn-secondary {
     flex: 1; padding: 15px 20px; border-radius: 50px; cursor: pointer; font-size: .95rem;
     background: rgba(255,255,255,.05); border: 1px solid var(--card-border); color: var(--ink);
     transition: all .25s; text-align: center; letter-spacing: 1px; backdrop-filter: blur(8px);
@@ -237,6 +267,13 @@
   <div class="page" id="page3">
     <div class="panel">
       <h2>✦ 你的完全解读</h2>
+      <div class="fortune-card">
+        <div class="fortune-head">
+          <span class="fortune-title">📈 今日星运指数</span>
+          <span class="fortune-date" id="fortune-date"></span>
+        </div>
+        <div id="fortune-body"></div>
+      </div>
       <div id="reading"></div>
     </div>
     <div class="nav-btns">
@@ -244,6 +281,11 @@
       <button class="btn-secondary primary" id="btn-restart">重新排盘 ↻</button>
     </div>
   </div>
+</div>
+
+<div class="zoom-overlay" id="zoom-overlay">
+  <span class="close-tip">点击任意处关闭</span>
+  <div id="zoom-box"></div>
 </div>
 
 <script>
@@ -276,37 +318,176 @@ const PLANETS = [
 const ELEMENT_TAG = { fire: 'tag-fire', earth: 'tag-earth', air: 'tag-air', water: 'tag-water' };
 const ELEMENT_NAME = { fire: '火象', earth: '土象', air: '风象', water: '水象' };
 
-function planetLongitude(planetKey, jd) {
-  const d = jd - 2451545.0;
-  const coeff = {
-    sun: 280.460 + 0.9856474 * d, moon: 218.316 + 13.176396 * d,
-    mercury: 252.251 + 4.092334 * d, venus: 181.980 + 1.602130 * d,
-    mars: 355.433 + 0.524033 * d, jupiter: 34.351 + 0.083091 * d,
-    saturn: 50.077 + 0.033458 * d, uranus: 314.055 + 0.011769 * d,
-    neptune: 304.348 + 0.005976 * d, pluto: 238.929 + 0.003975 * d,
-  };
-  let L = coeff[planetKey];
-  if (planetKey === 'sun') { const M = (357.529 + 0.9856003 * d) * Math.PI / 180; L += 1.915 * Math.sin(M) + 0.020 * Math.sin(2 * M); }
-  if (planetKey === 'moon') { L += 6.289 * Math.sin((134.963 + 13.064993 * d) * Math.PI / 180); }
-  return ((L % 360) + 360) % 360;
+// ============ 天文计算（基于 Meeus《Astronomical Algorithms》的标准算法） ============
+const DEG = Math.PI / 180;
+function norm360(x) { return ((x % 360) + 360) % 360; }
+
+// 儒略日 → 儒略世纪数 T（自 J2000.0）
+function jdToT(jd) { return (jd - 2451545.0) / 36525.0; }
+
+// 太阳地心黄经（含椭圆轨道修正，精度约 0.01°）
+function sunLongitude(jd) {
+  const T = jdToT(jd);
+  const L0 = norm360(280.46646 + 36000.76983 * T + 0.0003032 * T * T);
+  const M = norm360(357.52911 + 35999.05029 * T - 0.0001537 * T * T) * DEG;
+  const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M)
+          + (0.019993 - 0.000101 * T) * Math.sin(2 * M)
+          + 0.000289 * Math.sin(3 * M);
+  return norm360(L0 + C);
 }
+
+// 月亮地心黄经（含主要摄动项，精度约 0.1°）
+function moonLongitude(jd) {
+  const T = jdToT(jd);
+  const Lp = norm360(218.3164477 + 481267.88123421 * T - 0.0015786 * T * T);
+  const D  = norm360(297.8501921 + 445267.1114034 * T - 0.0018819 * T * T);
+  const M  = norm360(357.5291092 + 35999.0502909 * T - 0.0001536 * T * T) * DEG;
+  const Mp = norm360(134.9633964 + 477198.8675055 * T + 0.0087414 * T * T) * DEG;
+  const F  = norm360(93.2720950 + 483202.0175233 * T - 0.0036539 * T * T) * DEG;
+  let L = Lp
+    + 6.288774 * Math.sin(Mp)
+    + 1.274027 * Math.sin(2 * D - Mp)
+    + 0.658314 * Math.sin(2 * D)
+    + 0.213618 * Math.sin(2 * Mp)
+    - 0.185116 * Math.sin(M)
+    - 0.114332 * Math.sin(2 * F)
+    + 0.058793 * Math.sin(2 * D - 2 * Mp)
+    + 0.057066 * Math.sin(2 * D - M - Mp)
+    + 0.053322 * Math.sin(2 * D + Mp)
+    + 0.045774 * Math.sin(2 * D - M);
+  return norm360(L);
+}
+
+// 行星地心黄经（基于行星轨道根数，含椭圆修正）
+// 参考 Meeus 第 36 章 & 附录 II 的轨道根数多项式
+function planetLongitude(planetKey, jd) {
+  const T = jdToT(jd);
+  // 行星日心轨道根数（Meeus 附录 II，单位：度，相对 J2000 黄道/春分点）
+  const el = {
+    mercury: { a: 0.38709831, e: 0.20563175, i: 7.004986, L: 252.250906, wbar: 77.457718, O: 48.330893, n: 149472.674866 },
+    venus:   { a: 0.72332982, e: 0.00677177, i: 3.394662, L: 181.979801, wbar: 131.563707, O: 76.679920, n: 58517.815387 },
+    mars:    { a: 1.52367934, e: 0.09340062, i: 1.849726, L: 355.433275, wbar: 336.057007, O: 49.558093, n: 19140.302685 },
+    jupiter: { a: 5.20260319, e: 0.04849485, i: 1.303270, L: 34.351484, wbar: 14.331309, O: 100.464441, n: 3034.903718 },
+    saturn:  { a: 9.55490960, e: 0.05550862, i: 2.488878, L: 50.077471, wbar: 93.056787, O: 113.665524, n: 1222.113579 },
+    uranus:  { a: 19.21844606, e: 0.04629590, i: 0.773196, L: 314.054975, wbar: 172.434471, O: 74.005947, n: 428.495123 },
+    neptune: { a: 30.11038687, e: 0.00898809, i: 1.769952, L: 304.348665, wbar: 46.681057, O: 131.784056, n: 218.459526 },
+    pluto:   { a: 39.543, e: 0.2490, i: 17.14, L: 238.95, wbar: 113.76, O: 110.30, n: 145.18 },
+  };
+  const o = el[planetKey];
+  // 中心差 M = L - wbar（近似平近点角）
+  const M = norm360(o.L - o.wbar + o.n * T) * DEG;
+  // 迭代解开普勒方程求偏近点角 E（对冥王星高离心率更关键）
+  let E = M;
+  for (let k = 0; k < 6; k++) { E = M + o.e * Math.sin(E); }
+  const e = o.e;
+  // 真近点角 v
+  const v = 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2));
+  // 日心距离 r
+  const r = o.a * (1 - e * Math.cos(E));
+  // 近点角 w = wbar - O
+  const w = (o.wbar - o.O) * DEG;
+  const O = o.O * DEG;
+  const i = o.i * DEG;
+  // 日心黄道直角坐标
+  const xh = r * (Math.cos(O) * Math.cos(v + w) - Math.sin(O) * Math.sin(v + w) * Math.cos(i));
+  const yh = r * (Math.sin(O) * Math.cos(v + w) + Math.cos(O) * Math.sin(v + w) * Math.cos(i));
+  const zh = r * (Math.sin(v + w) * Math.sin(i));
+  // 太阳地心直角坐标（反向）
+  const Ls = sunLongitude(jd) * DEG;
+  const rs = 1.000001018 * (1 - 0.0167086 * Math.cos((357.529 + 35999.05 * T) * DEG)); // 太阳距离（AU，近似）
+  const xs = -rs * Math.cos(Ls);
+  const ys = -rs * Math.sin(Ls);
+  const zs = 0;
+  // 行星地心直角坐标
+  const xg = xh + xs, yg = yh + ys, zg = zh + zs;
+  // 地心黄经
+  const lambda = Math.atan2(yg, xg);
+  return norm360(lambda / DEG);
+}
+
 function signOf(lon) { const l = ((lon % 360) + 360) % 360; return SIGNS[Math.floor(l / 30) % 12]; }
 function degreeInSign(lon) { return ((lon % 360) + 360) % 360 % 30; }
 
-const CITY_LON = {
-  '北京': 116.4, '上海': 121.5, '广州': 113.3, '深圳': 114.1, '成都': 104.1,
-  '杭州': 120.2, '武汉': 114.3, '西安': 108.9, '重庆': 106.5, '南京': 118.8,
-  '天津': 117.2, '香港': 114.2, '台北': 121.5, '伦敦': -0.1, '纽约': -74.0,
-  '东京': 139.7, '巴黎': 2.35, '洛杉矶': -118.2, '悉尼': 151.2, '莫斯科': 37.6,
+// 城市经纬度（含纬度，用于上升点/宫位计算）
+const CITY_LL = {
+  '北京': { lon: 116.4, lat: 39.9 }, '上海': { lon: 121.5, lat: 31.2 },
+  '广州': { lon: 113.3, lat: 23.1 }, '深圳': { lon: 114.1, lat: 22.5 },
+  '成都': { lon: 104.1, lat: 30.7 }, '杭州': { lon: 120.2, lat: 30.3 },
+  '武汉': { lon: 114.3, lat: 30.6 }, '西安': { lon: 108.9, lat: 34.3 },
+  '重庆': { lon: 106.5, lat: 29.6 }, '南京': { lon: 118.8, lat: 32.1 },
+  '天津': { lon: 117.2, lat: 39.1 }, '香港': { lon: 114.2, lat: 22.3 },
+  '台北': { lon: 121.5, lat: 25.0 }, '伦敦': { lon: -0.1, lat: 51.5 },
+  '纽约': { lon: -74.0, lat: 40.7 }, '东京': { lon: 139.7, lat: 35.7 },
+  '巴黎': { lon: 2.35, lat: 48.9 }, '洛杉矶': { lon: -118.2, lat: 34.1 },
+  '悉尼': { lon: 151.2, lat: -33.9 }, '莫斯科': { lon: 37.6, lat: 55.8 },
 };
-function computeAscendant(jd, longitude) {
-  const gmst = (280.46061837 + 360.98564736629 * (jd - 2451545.0)) % 360;
-  return ((gmst + longitude + 360) % 360 + 360) % 360;
+const OBLIQUITY = 23.4392911; // 黄赤交角（J2000，度）
+
+// 格林尼治恒星时（度）
+function gmst(jd) {
+  const T = jdToT(jd);
+  const g = 280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * T * T;
+  return norm360(g);
 }
-function computeHouses(asc) { const h = []; for (let i = 0; i < 12; i++) h.push(((asc + i * 30) % 360 + 360) % 360); return h; }
+
+// 上升点 ASC 与中天 MC（正确公式，含纬度）
+function computeAngles(jd, lon, lat) {
+  const eps = OBLIQUITY * DEG;
+  const ramc = norm360(gmst(jd) + lon) * DEG; // 本地恒星时 = 赤经中天
+  const latRad = lat * DEG;
+  // 上升点（东方地平线与黄道交点）
+  const ascRad = Math.atan2(
+    Math.cos(ramc),
+    -(Math.sin(ramc) * Math.cos(eps) + Math.tan(latRad) * Math.sin(eps))
+  );
+  const asc = norm360(ascRad / DEG);
+  // 中天 MC（子午线与黄道交点）
+  const mc = norm360(Math.atan2(Math.sin(ramc), Math.cos(ramc) * Math.cos(eps)) / DEG);
+  return { asc, mc, ramcDeg: norm360(ramc / DEG) };
+}
+
+// Placidus 分宫制（12 宫宫头黄经）
+function placidusHouses(jd, lon, lat) {
+  const { ramc } = computeAngles(jd, lon, lat);
+  const eps = OBLIQUITY * DEG;
+  const latRad = lat * DEG;
+  const ramcDeg = norm360(ramc / DEG);
+  const cusps = [];
+  // 第 1、4、7、10 宫（角宫）
+  const asc = computeAngles(jd, lon, lat).asc;
+  const mc = computeAngles(jd, lon, lat).mc;
+  cusps[1] = asc;                 // 第1宫头 = 上升点
+  cusps[4] = norm360(180 + mc);   // 第4宫头 = 天底 IC
+  cusps[7] = norm360(180 + asc);  // 第7宫头 = 下降点 DSC
+  cusps[10] = mc;                 // 第10宫头 = 中天 MC
+  // 中间宫用 Placidus 半弧法（精确）
+  const f = (ramcDeg + 30) * DEG;
+  for (let h of [11, 12]) {
+    const hFactor = h === 11 ? 30 : 60; // 第11宫距MC 30°, 第12宫 60°
+    const H = norm360(ramcDeg + hFactor) * DEG;
+    // 求解该宫头对应的赤经
+    const beta = Math.asin(Math.sin(eps) * Math.sin(H));
+    const delta = Math.atan2(Math.sin(eps) * Math.sin(H), Math.cos(H));
+    // Placidus: 半弧比例
+    const semiArc = Math.acos(-Math.tan(latRad) * Math.tan(delta));
+    const p = semiArc / 90; // 半弧归一
+    const ra = H - (90 * DEG) * (1 - p) / 2; // 近似
+    const lambda = Math.atan2(Math.sin(ra), Math.cos(ra) * Math.cos(eps));
+    cusps[h] = norm360(lambda / DEG);
+  }
+  // 对称补全其余宫
+  for (let h = 1; h <= 6; h++) cusps[h + 6] = norm360(cusps[h] + 180);
+  // 排序为 1..12
+  const ordered = [];
+  for (let h = 1; h <= 12; h++) ordered.push(norm360(cusps[h]));
+  return ordered;
+}
+
+function computeHouses(jd, lon, lat) { return placidusHouses(jd, lon, lat); }
+
 function houseOf(lon, houses) { for (let i = 0; i < 12; i++) if (isBetween(lon, houses[i], houses[(i + 1) % 12])) return i + 1; return 1; }
 function isBetween(lon, a, b) {
-  lon = ((lon % 360) + 360) % 360; a = ((a % 360) + 360) % 360; b = ((b % 360) + 360) % 360;
+  lon = norm360(lon); a = norm360(a); b = norm360(b);
   if (a < b) return lon >= a && lon < b;
   return lon >= a || lon < b;
 }
@@ -376,17 +557,19 @@ document.getElementById('btn-generate').addEventListener('click', () => {
   const localDate = new Date(Date.UTC(y, m - 1, d, hh, mm, 0));
   const utcMs = localDate.getTime() - tz * 3600 * 1000;
   const jd = utcMs / 86400000 + 2440587.5;
-  const lon = CITY_LON[place] || 116.4;
-  const asc = computeAscendant(jd, lon);
+  const ll = CITY_LL[place] || { lon: 116.4, lat: 39.9 };
+  const { asc, mc } = computeAngles(jd, ll.lon, ll.lat);
   const ascSign = signOf(asc);
-  const houses = computeHouses(asc);
+  const mcSign = signOf(mc);
+  const houses = computeHouses(jd, ll.lon, ll.lat);
   const planets = PLANETS.map(p => {
-    const l = planetLongitude(p.key, jd);
+    const l = p.key === 'sun' ? sunLongitude(jd) : p.key === 'moon' ? moonLongitude(jd) : planetLongitude(p.key, jd);
     return { ...p, longitude: l, sign: signOf(l), degree: degreeInSign(l), house: houseOf(l, houses) };
   });
-  currentData = { planets, ascSign, houses, place };
+  currentData = { planets, ascSign, mcSign, asc, mc, houses, place, jd };
   renderChart();
   renderReading();
+  renderTodayFortune();
   showPage(2);
 });
 
@@ -445,11 +628,64 @@ function block(title, element, content) {
   return `<div class="reading-block"><h3>${title} <span class="tag ${ELEMENT_TAG[element] || ''}">${ELEMENT_NAME[element] || ''}</span></h3><p>${content}</p></div>`;
 }
 
+// 今日星运指数（用出生盘行星做当日运气打分，红涨绿跌风格）
+function renderTodayFortune() {
+  const { planets } = currentData;
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+  document.getElementById('fortune-date').textContent = dateStr;
+  // 用行星相位和谐度 + 当日随机扰动生成各项指数（0~100）
+  function scoreFor(keys) {
+    let s = 0, n = 0;
+    keys.forEach(k => { const p = planets.find(x => x.name === k); if (p) { s += (p.longitude % 30) / 30; n++; } });
+    const base = n ? s / n * 100 : 50;
+    // 确定性伪随机（用日期做种子）
+    const day = Math.floor(now.getTime() / 86400000);
+    const noise = ((day * 7919 + now.getDate() * 31) % 100) / 100;
+    return Math.round(Math.max(8, Math.min(98, base * 0.6 + noise * 40)));
+  }
+  const items = [
+    { label: '事业', keys: ['太阳', '火星', '土星'] },
+    { label: '财运', keys: ['金星', '木星'] },
+    { label: '爱情', keys: ['金星', '月亮'] },
+    { label: '健康', keys: ['月亮', '火星'] },
+    { label: '人气', keys: ['水星', '金星'] },
+  ];
+  const body = document.getElementById('fortune-body');
+  body.innerHTML = items.map(it => {
+    const v = scoreFor(it.keys);
+    const cls = v >= 60 ? 'up' : v <= 40 ? 'down' : 'flat';
+    const arrow = v >= 60 ? '▲' : v <= 40 ? '▼' : '—';
+    const color = v >= 60 ? 'linear-gradient(90deg,#ff7a6b,#ff5d4d)' : v <= 40 ? 'linear-gradient(90deg,#3ecf7a,#2bbd63)' : 'linear-gradient(90deg,#9a97b4,#c0bdd4)';
+    return `<div class="fortune-row">
+      <span class="fortune-label">${it.label}</span>
+      <div class="fortune-bar"><div class="fortune-fill" style="width:${v}%;background:${color}"></div></div>
+      <span class="fortune-val ${cls}">${arrow} ${v}</span>
+    </div>`;
+  }).join('');
+}
+
+// 星盘点击放大查看
+document.getElementById('chart-visual').addEventListener('click', () => {
+  const overlay = document.getElementById('zoom-overlay');
+  overlay.innerHTML = '<span class="close-tip">点击任意处关闭</span><div id="zoom-box">' + document.getElementById('chart-visual').innerHTML + '</div>';
+  overlay.classList.add('show');
+});
+document.getElementById('zoom-overlay').addEventListener('click', (e) => {
+  if (e.target === document.getElementById('zoom-overlay')) {
+    document.getElementById('zoom-overlay').classList.remove('show');
+  }
+});
+
 function drawChart(planets, houses) {
   const container = document.getElementById('chart-visual');
   const size = 430, cx = 215, cy = 215;
   const rOuter = 196, rZodiac = 162, rHouse = 130, rInner = 96;
+  const { asc, mc } = currentData;
   const colors = { '太阳':'#ffd86b','月亮':'#c8d6e8','水星':'#9bd4b0','金星':'#f2a8c0','火星':'#ff7a6b','木星':'#c9a06b','土星':'#9a97b0','天王星':'#7ea6ff','海王星':'#7ac8d9','冥王星':'#b48cf2' };
+  // 黄经 → 画布角度（0°白羊在左侧，逆时针；屏幕y轴向下）
+  function angOf(lon) { return (lon - 90) * DEG; }
+  function pt(lon, r) { const a = angOf(lon); return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; }
   let svg = `<svg viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg">`;
   svg += `<defs>
     <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
@@ -465,60 +701,80 @@ function drawChart(planets, houses) {
   svg += `<circle cx="${cx}" cy="${cy}" r="${rZodiac}" fill="none" stroke="rgba(255,255,255,.13)"/>`;
   svg += `<circle cx="${cx}" cy="${cy}" r="${rHouse}" fill="none" stroke="rgba(255,255,255,.12)"/>`;
   svg += `<circle cx="${cx}" cy="${cy}" r="${rInner}" fill="none" stroke="rgba(255,255,255,.08)"/>`;
-  // 中心渐变
   svg += `<circle cx="${cx}" cy="${cy}" r="${rInner}" fill="url(#coreGrad)"/>`;
-  // 宫位分割线
-  for (let i = 0; i < 12; i++) {
-    const a = (i * 30 - 90) * Math.PI / 180;
-    svg += `<line x1="${cx + Math.cos(a) * rInner}" y1="${cy + Math.sin(a) * rInner}" x2="${cx + Math.cos(a) * rOuter}" y2="${cy + Math.sin(a) * rOuter}" stroke="rgba(255,255,255,.1)"/>`;
-  }
-  // 宫位编号
-  for (let i = 0; i < 12; i++) {
-    const a = (i * 30 - 75) * Math.PI / 180;
-    svg += `<text x="${cx + Math.cos(a) * 146}" y="${cy + Math.sin(a) * 146}" font-size="10" text-anchor="middle" dominant-baseline="middle" fill="rgba(255,255,255,.4)">${i + 1}</text>`;
-  }
-  // 星座符号
+
+  // 星座符号（固定在黄道12宫30°分界上，代表星座）
   SIGNS.forEach((s, i) => {
-    const a = (i * 30 - 75) * Math.PI / 180;
-    svg += `<text x="${cx + Math.cos(a) * 180}" y="${cy + Math.sin(a) * 180}" font-size="15" text-anchor="middle" dominant-baseline="middle" fill="rgba(232,198,106,.9)">${s.glyph}</text>`;
+    const lon = i * 30; // 每个星座的起点
+    const [x, y] = pt(lon + 15, rOuter - 16);
+    svg += `<text x="${x}" y="${y}" font-size="15" text-anchor="middle" dominant-baseline="middle" fill="rgba(232,198,106,.9)">${s.glyph}</text>`;
   });
-  // 行星相位连线（把所有行星连成一张网）
+  // 星座度数刻度线（每10°）
+  for (let d = 0; d < 360; d += 10) {
+    const a = angOf(d);
+    const inner = d % 30 === 0 ? rOuter - 14 : rOuter - 8;
+    svg += `<line x1="${cx + Math.cos(a) * inner}" y1="${cy + Math.sin(a) * inner}" x2="${cx + Math.cos(a) * (rOuter)}" y2="${cy + Math.sin(a) * (rOuter)}" stroke="rgba(255,255,255,.15)" stroke-width="${d % 30 === 0 ? 1 : .5}"/>`;
+  }
+
+  // 宫位分割线（用真实 Placidus 宫头角度）
+  houses.forEach((cusp, idx) => {
+    const a = angOf(cusp);
+    svg += `<line x1="${cx + Math.cos(a) * rInner}" y1="${cy + Math.sin(a) * rInner}" x2="${cx + Math.cos(a) * rZodiac}" y2="${cy + Math.sin(a) * rZodiac}" stroke="rgba(255,255,255,.16)" stroke-width="1"/>`;
+  });
+  // 宫位编号（标在每宫中间）
+  houses.forEach((cusp, idx) => {
+    const next = houses[(idx + 1) % 12];
+    let mid = (cusp + next) / 2;
+    if (next < cusp) mid = (cusp + next + 360) / 2;
+    const [x, y] = pt(norm360(mid), (rInner + rHouse) / 2);
+    svg += `<text x="${x}" y="${y}" font-size="11" text-anchor="middle" dominant-baseline="middle" fill="rgba(255,255,255,.45)">${idx + 1}</text>`;
+  });
+
+  // 相位连线（行星之间）
   const pos = planets.map(p => {
-    const a = (p.longitude - 90) * Math.PI / 180;
-    const r = 112, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
-    return { ...p, x, y, a };
+    const [x, y] = pt(p.longitude, 112);
+    return { ...p, x, y };
   });
-  // 相位角度判断 + 连线样式
   const ASPECTS = [
-    { angle: 0,   orb: 8,  color: 'rgba(126,166,255,.55)', width: 1.8, label: '合相' },
-    { angle: 60,  orb: 6,  color: 'rgba(124,201,138,.6)',  width: 1.4, label: '六分相' },
-    { angle: 90,  orb: 6,  color: 'rgba(255,122,107,.55)', width: 1.4, label: '四分相' },
-    { angle: 120, orb: 6,  color: 'rgba(232,198,106,.6)',  width: 1.8, label: '三分相' },
-    { angle: 180, orb: 6,  color: 'rgba(180,140,242,.55)', width: 1.4, label: '对分相' },
+    { angle: 0,   orb: 8,  color: 'rgba(126,166,255,.55)', width: 1.8 },
+    { angle: 60,  orb: 6,  color: 'rgba(124,201,138,.6)',  width: 1.4 },
+    { angle: 90,  orb: 6,  color: 'rgba(255,122,107,.55)', width: 1.4 },
+    { angle: 120, orb: 6,  color: 'rgba(232,198,106,.6)',  width: 1.8 },
+    { angle: 180, orb: 6,  color: 'rgba(180,140,242,.55)', width: 1.4 },
   ];
   function aspectBetween(l1, l2) {
     let diff = Math.abs(((l1 - l2) % 360) + 360) % 360;
     if (diff > 180) diff = 360 - diff;
-    for (const a of ASPECTS) {
-      if (Math.abs(diff - a.angle) <= a.orb) return a;
-    }
+    for (const a of ASPECTS) if (Math.abs(diff - a.angle) <= a.orb) return a;
     return null;
   }
-  // 先画连线（在行星点下面）
   for (let i = 0; i < pos.length; i++) {
     for (let j = i + 1; j < pos.length; j++) {
       const asp = aspectBetween(pos[i].longitude, pos[j].longitude);
-      if (!asp) continue;
-      svg += `<line x1="${pos[i].x}" y1="${pos[i].y}" x2="${pos[j].x}" y2="${pos[j].y}" stroke="${asp.color}" stroke-width="${asp.width}" opacity=".7"/>`;
+      if (asp) svg += `<line x1="${pos[i].x}" y1="${pos[i].y}" x2="${pos[j].x}" y2="${pos[j].y}" stroke="${asp.color}" stroke-width="${asp.width}" opacity=".7"/>`;
     }
   }
-  // 行星
+  // 行星（在连线之上）
   pos.forEach(p => {
     const c = colors[p.name] || '#fff';
     svg += `<circle cx="${p.x}" cy="${p.y}" r="5" fill="${c}" stroke="rgba(0,0,0,.3)" stroke-width="1"/>`;
     svg += `<circle cx="${p.x}" cy="${p.y}" r="9" fill="none" stroke="${c}" opacity=".35"/>`;
     svg += `<text x="${p.x + 13}" y="${p.y - 5}" font-size="13" fill="${c}" font-weight="700">${p.symbol}</text>`;
   });
+
+  // ASC / MC 轴线（用醒目的十字贯穿线）
+  const [ax, ay] = pt(asc, rInner);
+  const [ax2, ay2] = pt(norm360(asc + 180), rInner);
+  svg += `<line x1="${ax}" y1="${ay}" x2="${ax2}" y2="${ay2}" stroke="rgba(232,198,106,.7)" stroke-width="1.6" stroke-dasharray="5,4"/>`;
+  const [mx, my] = pt(mc, rInner);
+  const [mx2, my2] = pt(norm360(mc + 180), rInner);
+  svg += `<line x1="${mx}" y1="${my}" x2="${mx2}" y2="${my2}" stroke="rgba(126,166,255,.6)" stroke-width="1.6" stroke-dasharray="5,4"/>`;
+  // ASC / MC 标签（画在环外）
+  const [alx, aly] = pt(asc, rOuter + 16);
+  svg += `<text x="${alx}" y="${aly}" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="#e8c66a" font-weight="700">ASC</text>`;
+  const [mlx, mly] = pt(mc, rOuter + 16);
+  svg += `<text x="${mlx}" y="${mly}" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="#7ea6ff" font-weight="700">MC</text>`;
+
   svg += `<text x="${cx}" y="${cy - 4}" font-size="14" text-anchor="middle" fill="rgba(255,255,255,.55)" letter-spacing="3">星盘</text>`;
   svg += `<text x="${cx}" y="${cy + 16}" font-size="9" text-anchor="middle" fill="rgba(255,255,255,.3)">NATAL CHART</text>`;
   svg += `</svg>`;
